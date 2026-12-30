@@ -1,0 +1,349 @@
+{
+ "DATA": "SYNTHETIC. Not evidence about real passengers or buses.",
+ "date": "2026-12-31",
+ "seed": 15,
+ "days": 120,
+ "split": {
+  "train": "0-71",
+  "validation": "72-89",
+  "test": "90-119",
+  "held_out_route": 2
+ },
+ "libraries": {
+  "sklearn": "1.9.1",
+  "numpy": "2.5.3"
+ },
+ "code_sha256": "8b735ce0c9497fcc",
+ "results": {
+  "test_days": {
+   "rider_trips": 2160,
+   "policies": {
+    "B1 fixed schedule": {
+     "setting": 0.0,
+     "miss_rate": 0.2523,
+     "mean_wait_min": 10.61,
+     "cost": 15.66
+    },
+    "B2 fixed distance": {
+     "setting": 0.0,
+     "miss_rate": 0.4704,
+     "mean_wait_min": 4.21,
+     "cost": 13.62
+    },
+    "B3 speed ETA, 15 min": {
+     "setting": 0.0,
+     "miss_rate": 0.4287,
+     "mean_wait_min": 4.62,
+     "cost": 13.19
+    },
+    "B4 speed ETA + stated times": {
+     "setting": 0.0,
+     "miss_rate": 0.662,
+     "mean_wait_min": 2.91,
+     "cost": 16.15
+    },
+    "B5 B4 with tuned buffer": {
+     "setting": 7.0,
+     "miss_rate": 0.1755,
+     "mean_wait_min": 6.74,
+     "cost": 10.25
+    },
+    "B6 ML ETA with tuned lead": {
+     "setting": 20.0,
+     "miss_rate": 0.1528,
+     "mean_wait_min": 7.39,
+     "cost": 10.45
+    },
+    "RAPAB (full)": {
+     "setting": 1.25,
+     "miss_rate": 0.1134,
+     "mean_wait_min": 6.07,
+     "cost": 8.34
+    },
+    "RAPAB without reliability": {
+     "setting": 2.75,
+     "miss_rate": 0.1213,
+     "mean_wait_min": 6.01,
+     "cost": 8.43
+    },
+    "RAPAB without personalisation": {
+     "setting": 15.0,
+     "miss_rate": 0.2394,
+     "mean_wait_min": 6.04,
+     "cost": 10.82
+    }
+   },
+   "rapab_minus": {
+    "B1 fixed schedule": {
+     "miss": [
+      -0.1389,
+      -0.1949,
+      -0.0824
+     ],
+     "wait": [
+      -4.5362,
+      -5.8424,
+      -3.328
+     ]
+    },
+    "B2 fixed distance": {
+     "miss": [
+      -0.3569,
+      -0.3986,
+      -0.3157
+     ],
+     "wait": [
+      1.8607,
+      1.3497,
+      2.3263
+     ]
+    },
+    "B3 speed ETA, 15 min": {
+     "miss": [
+      -0.3153,
+      -0.3389,
+      -0.2893
+     ],
+     "wait": [
+      1.455,
+      0.9917,
+      1.9078
+     ]
+    },
+    "B4 speed ETA + stated times": {
+     "miss": [
+      -0.5486,
+      -0.5829,
+      -0.5171
+     ],
+     "wait": [
+      3.1622,
+      2.6674,
+      3.6083
+     ]
+    },
+    "B5 B4 with tuned buffer": {
+     "miss": [
+      -0.062,
+      -0.0861,
+      -0.0389
+     ],
+     "wait": [
+      -0.6673,
+      -1.1211,
+      -0.2703
+     ]
+    },
+    "B6 ML ETA with tuned lead": {
+     "miss": [
+      -0.0394,
+      -0.0556,
+      -0.0222
+     ],
+     "wait": [
+      -1.3221,
+      -1.6145,
+      -1.0253
+     ]
+    },
+    "RAPAB without reliability": {
+     "miss": [
+      -0.0079,
+      -0.0148,
+      -0.0014
+     ],
+     "wait": [
+      0.0651,
+      -0.057,
+      0.1865
+     ]
+    },
+    "RAPAB without personalisation": {
+     "miss": [
+      -0.1259,
+      -0.1407,
+      -0.1106
+     ],
+     "wait": [
+      0.0372,
+      -0.1941,
+      0.2489
+     ]
+    }
+   },
+   "eta": {
+    "mae_ml": 3.89,
+    "mae_speed": 10.34,
+    "mae_schedule": 9.62,
+    "coverage_10_90": 0.745,
+    "mae_ml_bad_gps": 5.12,
+    "mae_speed_bad_gps": 24.76
+   }
+  },
+  "unseen_route": {
+   "rider_trips": 1080,
+   "policies": {
+    "B1 fixed schedule": {
+     "setting": 0.0,
+     "miss_rate": 0.2315,
+     "mean_wait_min": 10.72,
+     "cost": 15.35
+    },
+    "B2 fixed distance": {
+     "setting": 0.0,
+     "miss_rate": 0.3778,
+     "mean_wait_min": 5.38,
+     "cost": 12.94
+    },
+    "B3 speed ETA, 15 min": {
+     "setting": 0.0,
+     "miss_rate": 0.4111,
+     "mean_wait_min": 4.65,
+     "cost": 12.87
+    },
+    "B4 speed ETA + stated times": {
+     "setting": 0.0,
+     "miss_rate": 0.638,
+     "mean_wait_min": 2.62,
+     "cost": 15.38
+    },
+    "B5 B4 with tuned buffer": {
+     "setting": 7.0,
+     "miss_rate": 0.1648,
+     "mean_wait_min": 6.75,
+     "cost": 10.04
+    },
+    "B6 ML ETA with tuned lead": {
+     "setting": 20.0,
+     "miss_rate": 0.1028,
+     "mean_wait_min": 8.31,
+     "cost": 10.37
+    },
+    "RAPAB (full)": {
+     "setting": 1.25,
+     "miss_rate": 0.0972,
+     "mean_wait_min": 6.94,
+     "cost": 8.88
+    },
+    "RAPAB without reliability": {
+     "setting": 2.75,
+     "miss_rate": 0.0991,
+     "mean_wait_min": 6.94,
+     "cost": 8.92
+    },
+    "RAPAB without personalisation": {
+     "setting": 15.0,
+     "miss_rate": 0.1741,
+     "mean_wait_min": 6.85,
+     "cost": 10.34
+    }
+   },
+   "rapab_minus": {
+    "B1 fixed schedule": {
+     "miss": [
+      -0.1343,
+      -0.2028,
+      -0.0713
+     ],
+     "wait": [
+      -3.78,
+      -5.0793,
+      -2.4522
+     ]
+    },
+    "B2 fixed distance": {
+     "miss": [
+      -0.2806,
+      -0.3306,
+      -0.2324
+     ],
+     "wait": [
+      1.5577,
+      0.8722,
+      2.252
+     ]
+    },
+    "B3 speed ETA, 15 min": {
+     "miss": [
+      -0.3139,
+      -0.3658,
+      -0.2685
+     ],
+     "wait": [
+      2.2902,
+      1.535,
+      3.1041
+     ]
+    },
+    "B4 speed ETA + stated times": {
+     "miss": [
+      -0.5407,
+      -0.5843,
+      -0.4907
+     ],
+     "wait": [
+      4.3199,
+      3.4987,
+      5.0612
+     ]
+    },
+    "B5 B4 with tuned buffer": {
+     "miss": [
+      -0.0676,
+      -0.1009,
+      -0.0343
+     ],
+     "wait": [
+      0.1925,
+      -0.3388,
+      0.7073
+     ]
+    },
+    "B6 ML ETA with tuned lead": {
+     "miss": [
+      -0.0056,
+      -0.0259,
+      0.013
+     ],
+     "wait": [
+      -1.372,
+      -1.7844,
+      -0.9253
+     ]
+    },
+    "RAPAB without reliability": {
+     "miss": [
+      -0.0019,
+      -0.012,
+      0.0065
+     ],
+     "wait": [
+      0.0008,
+      -0.1489,
+      0.1612
+     ]
+    },
+    "RAPAB without personalisation": {
+     "miss": [
+      -0.0769,
+      -0.1074,
+      -0.05
+     ],
+     "wait": [
+      0.0835,
+      -0.3573,
+      0.5625
+     ]
+    }
+   },
+   "eta": {
+    "mae_ml": 3.8,
+    "mae_speed": 9.26,
+    "mae_schedule": 9.96,
+    "coverage_10_90": 0.725,
+    "mae_ml_bad_gps": 4.39,
+    "mae_speed_bad_gps": 22.98
+   }
+  }
+ }
+}
