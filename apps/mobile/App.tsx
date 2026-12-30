@@ -101,7 +101,7 @@ export default function App({ start = 'C01' }: { start?: string }) {
 
   useEffect(() => { if (Platform.OS === 'web') return; const h = BackHandler.addEventListener('hardwareBackPress', () => { if (stack.length > 1) { back(); return true; } return false; }); return () => h.remove(); }, [stack.length, back]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-  useTick(1000, useCallback(() => act.tick(1), []), s.speed > 0 && !s.hold);
+  useTick(1500, useCallback(() => act.tick(1.5), []), s.speed > 0 && !s.hold);
   const a = s.alarm;
   useEffect(() => {
     if (!a) return alarm.stop();
@@ -129,8 +129,10 @@ export default function App({ start = 'C01' }: { start?: string }) {
     <SafeAreaProvider><ThemeCtx.Provider value={theme}>
       <SafeAreaView style={{ flex: 1, backgroundColor: '#0F2037' }}>
         <StatusBar barStyle="light-content" />
+        {/* Measures the real overlap, so it is right both where Android shrinks the window and where it does not. */}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
         {booting ? <View style={{ flex: 1 }} /> : user ? <LiveApp session={user} lang={lang} dark={ui.dark} setUi={c.setUi} keep={keep} signOut={signOut} /> : signIn ? <Login lang={lang} setLang={l => c.setUi({ lang: l })} onDemo={r => { void phone.save(JSON.stringify({ mode: 'demo', role: r })); setRole(r); }} onLive={keep} /> :
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={{ flex: 1 }}>
           {role && panel && <View style={{ backgroundColor: '#0F2037', paddingHorizontal: 12, paddingBottom: 8, paddingTop: 6, gap: 6 }}>
             <T s={13} c="#D5E2F3">{t('ডেমোর সময় নিয়ন্ত্রণ। আসল অ্যাকাউন্টে এটি থাকে না।', 'Demo time controls. Real accounts do not have these.')}</T>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
@@ -152,7 +154,8 @@ export default function App({ start = 'C01' }: { start?: string }) {
             {!!toast && <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 18, right: 18, bottom: 90, backgroundColor: '#0F2037', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#FFFFFF33' }}><T c="#FFF">{toast}</T></View>}
           </View>
           {nav && <View style={{ flexDirection: 'row', backgroundColor: theme.card, borderTopWidth: 1, borderTopColor: theme.line, paddingVertical: 5 }}>{nav.map(([to, icon, bn, en]) => { const on = id === to; return <Pressable key={to} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} onPress={() => reset(to)} style={{ flex: 1, alignItems: 'center', minHeight: 52, justifyContent: 'center' }}><View style={{ paddingHorizontal: 16, paddingVertical: 3, borderRadius: 14, backgroundColor: on ? theme.pill : 'transparent' }}><Icon n={icon} s={23} c={on ? theme.link : theme.muted} /></View><T s={12.5} b={on} c={on ? theme.link : theme.muted} lines={1}>{t(bn, en)}</T></Pressable>; })}</View>}
-        </KeyboardAvoidingView>}
+        </View>}
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </ThemeCtx.Provider></SafeAreaProvider>
   );

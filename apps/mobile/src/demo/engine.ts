@@ -207,7 +207,9 @@ function fire(a: Alarm) { set({ alarm: a, hold: true, delivered: s.delivered + 1
 export const act = {
   reset: () => { s = initial(); set({}); },
   setSpeed: (speed: number) => set({ speed, hold: speed > 0 ? false : s.hold, alarm: speed > 0 ? null : s.alarm }),
-  tick: (realSec: number) => { if (s.speed > 0 && !s.hold) for (let left = (realSec * s.speed) / 60; left > 1e-9; left -= 0.1) step(Math.min(0.1, left)); },
+  tick: (realSec: number) => { const before = s.now; if (s.speed > 0 && !s.hold) for (let left = (realSec * s.speed) / 60; left > 1e-9; left -= 0.1) step(Math.min(0.1, left)); act.loop(before); },
+  /** Repeats the morning while nobody has chosen or started a bus, so that a visitor always finds buses to try. */
+  loop: (before: number) => { if (!s.journey && !s.started.length && ((before < 522 && s.now >= 522) || s.now >= 650)) set({ now: 500, delay: {}, gpsLostAt: null }); },
   /** Runs until the next alarm or a change in the journey, at most 150 simulated minutes. */
   nextEvent: () => {
     const before = s.journey?.state;

@@ -70,6 +70,13 @@ describe('demo journey', () => {
   test('counts never exceed capacity', () => { for (let i = 0; i < 130; i++) { act.advance(1); TRIPS.forEach(t => { const b = busView(t); expect(b.onboard).toBeLessThanOrEqual(t.cap); expect(b.onboard).toBeGreaterThanOrEqual(0); }); } });
 });
 
+test('the demo morning repeats until a bus is chosen', () => {
+  const { act, getState } = require('../src/demo/engine'); act.reset(); act.setSpeed(60);
+  for (let i = 0; i < 60; i++) act.tick(1);
+  expect(getState().now).toBeLessThan(523);
+  act.choose('TR-208'); for (let i = 0; i < 25; i++) act.tick(1);
+  expect(getState().alarm).not.toBeNull(); act.reset();
+});
 test('the app and the server use the same road line', () => {
   const a = require('../src/demo/route03.json'), b = require('../../../packages/shared/route03.json');
   expect(a).toEqual(b);

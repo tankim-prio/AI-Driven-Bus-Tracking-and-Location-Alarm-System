@@ -139,7 +139,7 @@ export const live: Record<string, Screen> = {
     if (!o.length) return { title: c.t('বাস পাওয়া যায়নি', 'No bus found'), pattern: 'status', pending: true, head: c.t('আজ আর বাস নেই', 'No more buses today'), desc: c.t('সময় বা স্টপ বদলে দেখুন।', 'Try another time or stop.'), action: { label: c.t('আবার খুঁজুন', 'Search again'), onPress: () => c.go('S02') } };
     const safe = b && b.risk.level !== 'high';
     return {
-      title: c.t('বাস বাছুন', 'Choose a bus'), pattern: 'list', head: c.t(`${c.n(o.length)}টি বাস আছে`, `${o.length} buses`), desc: safe ? c.t(`${c.n(hhmm(target(c.s.plan)))}-এর মধ্যে পৌঁছাতে ${busName(c, b.t.id)} ভালো।`, `${busName(c, b.t.id)} suits arriving by ${hhmm(target(c.s.plan))}.`) : c.t('সময়মতো পৌঁছানোর মতো নিরাপদ বাস নেই।', 'No bus is safe for arriving on time.'),
+      title: c.t('বাস বাছুন', 'Choose a bus'), pattern: 'list', head: c.t(`${c.n(o.length)}টি বাস আছে`, `${o.length} ${o.length === 1 ? 'bus' : 'buses'}`), desc: safe ? c.t(`${c.n(hhmm(target(c.s.plan)))}-এর মধ্যে পৌঁছাতে ${busName(c, b.t.id)} ভালো।`, `${busName(c, b.t.id)} suits arriving by ${hhmm(target(c.s.plan))}.`) : c.t('সময়মতো পৌঁছানোর মতো নিরাপদ বাস নেই।', 'No bus is safe for arriving on time.'),
       rows: o.map(x => ({ label: `${busName(c, x.t.id)} • ${x.best && safe ? c.t('প্রস্তাবিত', 'suggested') : riskWord(c, x.risk.level)}`, value: `${c.n(hhmm(x.board))} → ${c.n(hhmm(x.arrive))}`, onPress: () => { c.setF('view', x.t.id); c.go('S06'); } })),
       action: b && { label: c.t(`${busName(c, b.t.id)} দেখুন`, `View ${busName(c, b.t.id)}`), onPress: () => { c.setF('view', b.t.id); c.go('S06'); } }, footnote: c.t('ঝুঁকি একটি প্রাথমিক হিসাব, এখনো বাস্তব ডেটায় যাচাই হয়নি।', 'Risk is an initial estimate, not yet checked against real data.'),
     };
