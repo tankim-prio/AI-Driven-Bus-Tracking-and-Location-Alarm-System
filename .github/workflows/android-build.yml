@@ -1,6 +1,9 @@
 name: Android test APK
 # Manual only. On a public repository standard runners are free; on a private one set a budget that stops usage first.
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      release: { description: Publish the APK as a pre-release when the phone check passes, type: boolean, default: false }
 permissions: { contents: read }
 concurrency: { group: android, cancel-in-progress: true }
 jobs:
@@ -31,8 +34,44 @@ jobs:
         run: |
           mkdir out && cp android/app/build/outputs/apk/release/app-release.apk "out/btlas-0.1.0-${GITHUB_RUN_NUMBER}.apk"
           cd out && sha256sum *.apk | tee SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Check signature and manifest
+        run: |
+          T=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $T/apksigner verify --print-certs out/*.apk
+          $T/aapt2 dump badging out/*.apk | grep -E "^package|sdkVersion|targetSdk|uses-permission|native-code|application-label:"
       - uses: actions/upload-artifact@v4
         with: { name: btlas-apk, path: apps/mobile/out, retention-days: 7 }
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: build-reports, path: apps/mobile/android/app/build/reports, retention-days: 3, if-no-files-found: ignore }
+  phone:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: btlas-apk, path: out }
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          script: adb install out/*.apk && python3 tests/phone_smoke.py
+  release:
+    if: inputs.release
+    needs: phone
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: btlas-apk, path: out }
+      - run: |
+          printf 'Demo build for testing. **All buses, times and passengers are simulated.** Android 7 or later.\n\nChecked on an Android 11 emulator only, not yet on a real phone.\n\n```\n%s\n```\n' "$(cat out/SHA256SUMS.txt)" > notes.md
+          gh release create "v0.1.0-build${GITHUB_RUN_NUMBER}" out/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "AI-BTLAS demo 0.1.0 (build ${GITHUB_RUN_NUMBER})" --notes-file notes.md
+        env: { GH_TOKEN: "${{ github.token }}" }
