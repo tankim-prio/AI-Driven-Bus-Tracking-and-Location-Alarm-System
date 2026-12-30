@@ -1,0 +1,38 @@
+name: Android test APK
+# Manual only. On a public repository standard runners are free; on a private one set a budget that stops usage first.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: android, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: apps/mobile } }
+    env:
+      MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Turn on the Google map when a key is present
+        if: env.MAPS_API_KEY != ''
+        run: |
+          sed -i 's/GOOGLE_MAPS: boolean = false/GOOGLE_MAPS: boolean = true/' src/config.ts
+          grep -q 'boolean = true' src/config.ts
+      - name: Build a standalone APK
+        working-directory: apps/mobile/android
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: Name and checksum
+        run: |
+          mkdir out && cp android/app/build/outputs/apk/release/app-release.apk "out/btlas-0.1.0-${GITHUB_RUN_NUMBER}.apk"
+          cd out && sha256sum *.apk | tee SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: btlas-apk, path: apps/mobile/out, retention-days: 7 }
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: build-reports, path: apps/mobile/android/app/build/reports, retention-days: 3, if-no-files-found: ignore }

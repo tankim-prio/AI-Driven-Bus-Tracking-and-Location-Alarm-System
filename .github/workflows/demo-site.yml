@@ -1,0 +1,20 @@
+name: Publish browser demo
+on: { workflow_dispatch: {} }
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages }
+jobs:
+  site:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    defaults: { run: { working-directory: apps/mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/mobile/package-lock.json }
+      - run: npm ci && npm test && npm run web:build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: apps/mobile/web/dist }
+      - id: d
+        uses: actions/deploy-pages@v4
