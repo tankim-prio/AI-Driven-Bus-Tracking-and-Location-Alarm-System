@@ -16,6 +16,7 @@ def adb(*a):
 
 def nodes():
     for _ in range(6):
+        adb("rm", "-f", "/sdcard/u.xml")
         adb("uiautomator", "dump", "/sdcard/u.xml")
         try:
             return list(ET.fromstring(adb("cat", "/sdcard/u.xml")).iter("node"))

@@ -101,7 +101,7 @@ export default function App({ start = 'C01' }: { start?: string }) {
 
   useEffect(() => { if (Platform.OS === 'web') return; const h = BackHandler.addEventListener('hardwareBackPress', () => { if (stack.length > 1) { back(); return true; } return false; }); return () => h.remove(); }, [stack.length, back]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-  useTick(250, useCallback(() => act.tick(0.25), []), s.speed > 0 && !s.hold);
+  useTick(1000, useCallback(() => act.tick(1), []), s.speed > 0 && !s.hold);
   const a = s.alarm;
   useEffect(() => {
     if (!a) return alarm.stop();

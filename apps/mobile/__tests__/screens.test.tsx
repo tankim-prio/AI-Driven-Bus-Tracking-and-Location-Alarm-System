@@ -36,8 +36,8 @@ test('one journey across three roles', () => {
   press(r, 'ওঠা যাচাই করুন'); press(r, 'QR স্ক্যান করুন'); press(r, 'ভুল বাসের কোড দেখুন'); expect(text(r)).toContain('এটি অন্য বাস');
   press(r, 'আবার স্ক্যান'); press(r, 'ঠিক কোড স্ক্যান করুন'); expect(text(r)).toContain('স্বাগতম');
   for (let i = 0; i < 4; i++) press(r, 'পরের ঘটনায় যান');
-  expect(text(r)).toContain('পৌঁছে গেছেন'); press(r, 'আমি নেমেছি'); expect(text(r)).toContain('৳২৫'); press(r, 'নগদ দিয়েছি'); expect(text(r)).toContain('যাচাই অপেক্ষমাণ');
-  leave(r); enter(r, 'চালক'); press(r, 'নগদ যাচাই'); press(r, 'নগদ পেয়েছি'); expect(text(r)).toContain('৳২৫');
+  expect(text(r)).toContain('পৌঁছে গেছেন'); press(r, 'আমি নেমেছি'); expect(text(r)).toContain('৳২১.৫০'); press(r, 'নগদ দিয়েছি'); expect(text(r)).toContain('যাচাই অপেক্ষমাণ');
+  leave(r); enter(r, 'চালক'); press(r, 'নগদ যাচাই'); press(r, 'নগদ পেয়েছি'); expect(text(r)).toContain('৳২১.৫০');
   leave(r); enter(r, 'অ্যাডমিন'); press(r, 'যাচাই করা ভাড়া'); expect(text(r)).toContain('যাচাইকৃত');
   leave(r, 'সেটিংস'); enter(r, 'শিক্ষার্থী'); press(r, 'যাত্রা'); press(r, 'বাস ০২ • সম্পন্ন'); expect(text(r)).toContain('ডিজিটাল রসিদ');
   expect(getState().journey!.pay).toBe('verified');

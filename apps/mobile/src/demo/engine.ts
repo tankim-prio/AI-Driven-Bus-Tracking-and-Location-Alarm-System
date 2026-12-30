@@ -13,8 +13,8 @@ import {
 export const STOPS = [
   { bn: 'চিটাগাং রোড', en: 'Chittagong Road', km: 0, at: 0 },
   { bn: 'কাঁচপুর', en: 'Kanchpur', km: 2, at: 8 },
-  { bn: 'মদনপুর', en: 'Madanpur', km: 5, at: 19 },
-  { bn: 'গাউসিয়া', en: 'Gausia', km: 20, at: 70 },
+  { bn: 'মদনপুর', en: 'Madanpur', km: 4.8, at: 19 },
+  { bn: 'গাউসিয়া', en: 'Gausia', km: 17.2, at: 70 },
 ] as const;
 export const DWELL = 2;
 const DEPOT = { km: -8.5, at: -22 };
@@ -301,7 +301,7 @@ export function demoMap(m: { buses: BusView[]; me?: number; focus?: string }, la
   const j = jam();
   return {
     tag: lang === 'bn' ? 'DEMO • নমুনা বাস' : 'DEMO • simulated', demo: true, lead: slice(LINE, DEPOT.km, 0),
-    stops: STOPS.map((x, i) => ({ id: x.en, name: x[lang], at: pointAt(LINE, x.km), me: m.me === i })),
+    stops: STOPS.map((x, i) => ({ id: x.en, name: x[lang], at: pointAt(LINE, x.km), me: m.me === i, up: i % 2 === 1 && i < STOPS.length - 1 })),
     roads: STOPS.slice(1).map((x, i) => ({ level: j[i]!, at: slice(LINE, STOPS[i]!.km, x.km) })),
     buses: m.buses.map(b => ({ id: b.t.id, label: label(b.t.bus), at: pointAt(LINE, b.km), color: color(b), focus: m.focus === b.t.id })),
   };

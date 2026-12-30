@@ -6,10 +6,10 @@ import { GoogleMap } from './GoogleMap';
 import { Icon, styles, T, useTheme, type IconName, type Lang } from './kit';
 import { LiveMap } from './LiveMap';
 
-const Stop = ({ name, me }: { name: string; me: boolean }) => (
-  <View collapsable={false} style={{ alignItems: 'center', width: 130 }}>
+const Stop = ({ name, me, up }: { name: string; me: boolean; up: boolean }) => (
+  <View collapsable={false} style={{ alignItems: 'center', width: 130, flexDirection: up ? 'column-reverse' : 'column' }}>
     <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 4, borderColor: me ? '#0A6B4F' : '#12386E', backgroundColor: '#FFF' }} />
-    <Text numberOfLines={1} style={[styles.font, { fontSize: 12.5, fontWeight: '700', color: '#132B45', backgroundColor: '#FFFFFFE6', paddingHorizontal: 6, borderRadius: 6, overflow: 'hidden', marginTop: 2 }]}>{name}</Text>
+    <Text numberOfLines={1} style={[styles.font, { fontSize: 12.5, fontWeight: '700', color: '#132B45', backgroundColor: '#FFFFFFE6', paddingHorizontal: 6, borderRadius: 6, overflow: 'hidden', marginVertical: 2 }]}>{name}</Text>
   </View>);
 const Bus = ({ label, color, big }: { label: string; color: string; big: boolean }) => (
   <View collapsable={false} style={{ alignItems: 'center' }}>
@@ -30,7 +30,7 @@ function Sketch({ data }: { data: MapData }) {
   return (
     <View onLayout={e => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ flex: 1, backgroundColor: t.dark ? '#223A35' : '#E9EEE6', overflow: 'hidden' }}>
       {data.roads.flatMap((r, i) => r.at.slice(1).map((p, j) => { const [a, b] = xy(r.at[j]!), [c, d] = xy(p), n = Math.hypot(c - a, d - b); return <View key={`${i}-${j}`} style={{ position: 'absolute', left: (a + c) / 2 - n / 2 - 2, top: (b + d) / 2 - 3, width: n + 4, height: 6, borderRadius: 3, backgroundColor: LEVEL_COLOR[r.level], transform: [{ rotate: `${Math.atan2(d - b, c - a)}rad` }] }} />; }))}
-      {data.stops.map(s => at(s.at, 130, 8, s.id, <Stop name={s.name} me={!!s.me} />))}
+      {data.stops.map(s => at(s.at, 130, s.up ? 30 : 8, s.id, <Stop name={s.name} me={!!s.me} up={!!s.up} />))}
       {data.buses.map(b => at(b.at, 90, b.focus ? 42 : 36, b.id, <Bus label={b.label} color={b.color} big={!!b.focus} />))}
       {!!data.me && at(data.me, 22, 11, 'me', Me)}
     </View>
@@ -41,7 +41,7 @@ export function MapPanel({ data, h, lang }: { data: MapData; h: number; lang: La
   const [failed, setFailed] = useState(false), [traffic, setTraffic] = useState(true), [whole, setWhole] = useState(true), [n, setN] = useState(0);
   const fail = useCallback(() => setFailed(true), []);
   const bn = lang === 'bn', can = data.buses.some(b => b.focus) || !!data.me;
-  const p = { data, traffic, whole, focusKey: n, fail, stopView: (name: string, me: boolean) => <Stop name={name} me={me} />, busView: (label: string, color: string, big: boolean) => <Bus label={label} color={color} big={big} />, meView: Me };
+  const p = { data, traffic, whole, focusKey: n, fail, stopView: (name: string, me: boolean, up: boolean) => <Stop name={name} me={me} up={up} />, busView: (label: string, color: string, big: boolean) => <Bus label={label} color={color} big={big} />, meView: Me };
   const btn = (icon: IconName, label: string, on: boolean, f: () => void) => <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={f} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? '#194FC0' : '#FFF', elevation: 3, borderWidth: 1, borderColor: '#C9D6E6' }}><Icon n={icon} c={on ? '#FFF' : '#24425F'} /></Pressable>;
   const used = [...new Set(data.roads.map(r => r.level))];
   const names = { free: ['ফাঁকা', 'Clear'], moderate: ['ধীর', 'Slow'], heavy: ['জ্যাম', 'Jam'], unknown: ['তথ্য নেই', 'No data'] };

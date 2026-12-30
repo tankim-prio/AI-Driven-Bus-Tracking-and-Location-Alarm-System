@@ -29,7 +29,7 @@ export const slice = (line: LinePoint[], from: number, to: number): P[] =>
 
 export type Level = 'free' | 'moderate' | 'heavy' | 'unknown';
 export const LEVEL_COLOR: Record<Level, string> = { free: '#1E9E5A', moderate: '#F29900', heavy: '#D93025', unknown: '#2E6BE6' };
-export interface MapStop { id: string; name: string; at: P; me?: boolean }
+export interface MapStop { id: string; name: string; at: P; me?: boolean; up?: boolean }
 export interface MapBus { id: string; label: string; at: P; color: string; focus?: boolean }
 export interface MapData { stops: MapStop[]; buses: MapBus[]; roads: { level: Level; at: P[] }[]; lead?: P[]; me?: P; tag: string; demo: boolean }
 export const boundsOf = (m: MapData): [number, number, number, number] => {

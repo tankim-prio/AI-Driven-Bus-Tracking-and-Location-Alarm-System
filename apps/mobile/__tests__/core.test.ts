@@ -48,7 +48,7 @@ describe('demo journey', () => {
     const seen: number[] = []; while (getState().alarm?.kind !== 'dest' || getState().alarm!.stage < 4) { act.nextEvent(); seen.push(getState().alarm!.stage); }
     expect(seen).toEqual([1, 2, 3, 4]); expect(Math.round(getState().now)).toBe(595);
     act.complete(); act.newPolicy(9, 10, 0);
-    expect(getState().journey!.fare!.total).toBe(25);
+    expect(getState().journey!.fare!.total).toBe(21.5);
     expect(act.claim()).toBe(true); expect(act.claim()).toBe(false); expect(getState().journey!.pay).toBe('claimed');
     act.verifyPay(); act.verifyPay(); expect(getState().journey!.pay).toBe('verified'); expect(getState().past).toHaveLength(1);
   });
@@ -76,8 +76,8 @@ test('the app and the server use the same road line', () => {
 });
 test('road line: stops fall on their approved distances', () => {
   const { makeLine, pointAt, slice, metres } = require('../src/core/geo'); const { segments } = require('../src/demo/route03.json');
-  const l = makeLine(segments, [-8.5, 0, 2, 5, 20]);
-  expect(metres(pointAt(l, 5), [90.54667, 23.69046])).toBeLessThan(1);
+  const l = makeLine(segments, [-8.5, 0, 2, 4.8, 17.2]);
+  expect(metres(pointAt(l, 4.8), [90.54726, 23.69151])).toBeLessThan(1);
   expect(metres(pointAt(l, 99), [90.56879, 23.7853])).toBeLessThan(1);
   expect(slice(l, 0, 2)[0]).toEqual(pointAt(l, 0));
 });

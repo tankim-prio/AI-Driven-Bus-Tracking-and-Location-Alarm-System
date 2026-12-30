@@ -89,3 +89,6 @@ export function fare(km: number, p: FarePolicy): Fare {
   const total = r2(base * (1 - p.discount));
   return { km, base, discount: r2(base - total), total, version: p.version };
 }
+
+/** Whole taka without decimals, otherwise always two. */
+export const money = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2));

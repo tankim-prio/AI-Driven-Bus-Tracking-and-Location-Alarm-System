@@ -146,7 +146,7 @@ def test_tc23_tc10_repeat_scan_and_reboarding_count_once(w):
     assert board(w, j, event=e).json()["state"] == "confirmed"
     assert board(w, j, event=e).status_code == 200 and board(w, j).status_code == 200
     assert occ(w)["onboard"] == 1 and occ(w)["waiting"][0] == 0
-    f = call(w, "s1", "GET", f"/journeys/{j}/fare").json(); assert f["total"] == "25.00"
+    f = call(w, "s1", "GET", f"/journeys/{j}/fare").json(); assert f["total"] == "21.50"
     call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="temp_exit")); assert occ(w)["onboard"] == 0
     board(w, j); assert occ(w)["onboard"] == 1 and call(w, "s1", "GET", f"/journeys/{j}/fare").json() == f
 
@@ -182,8 +182,8 @@ def test_tc16_tc28_payment_once_and_old_fare_kept(w):
     for _ in range(2): assert call(w, "s1", "POST", f"/payments/{j}/claim").json()["status"] == "claimed"
     assert call(w, "s1", "POST", f"/payments/{j}/verify").status_code == 403
     for _ in range(2): r = call(w, "driver", "POST", f"/payments/{j}/verify").json()
-    assert (r["status"], r["total"], r["policy_version"]) == ("verified", "25.00", 1)
-    assert call(w, "admin", "GET", "/admin/analytics").json()["fares"] == {"verified": "25.00"}
+    assert (r["status"], r["total"], r["policy_version"]) == ("verified", "21.50", 1)
+    assert call(w, "admin", "GET", "/admin/analytics").json()["fares"] == {"verified": "21.50"}
     assert [a["action"] for a in call(w, "admin", "GET", "/admin/audit").json()].count("payment_verified") == 1
 
 
@@ -275,7 +275,7 @@ def test_position_follows_the_road_not_a_straight_line(w):
     start(w); send(w, fix(1, lat=23.7360, lon=90.5686))
     loc = call(w, "s1", "GET", f"/trips/{w.trip}").json()["location"]
     r = call(w, "s1", "GET", "/routes").json()[0]
-    assert len(r["line"]) > 50 and 5 < loc["km"] < 20 and {x["level"] for x in r["traffic"]} == {"unknown"}
+    assert len(r["line"]) > 40 and 5 < loc["km"] < 20 and {x["level"] for x in r["traffic"]} == {"unknown"}
 
 
 def test_traffic_from_our_own_buses(w):

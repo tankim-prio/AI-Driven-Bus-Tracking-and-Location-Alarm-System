@@ -7,7 +7,7 @@ from .db import Base, FarePolicy, Institution, Route, RouteStop, SessionLocal, T
 from .main import ph
 
 # Positions read from OpenStreetMap. Exact boarding points still need checking on the ground.
-STOPS = [("চিটাগাং রোড", "Chittagong Road", 23.6979, 90.5094, 0, 0), ("কাঁচপুর", "Kanchpur", 23.70395, 90.52565, 2, 8), ("মদনপুর", "Madanpur", 23.69046, 90.54667, 5, 19), ("গাউসিয়া", "Gausia", 23.7853, 90.56879, 20, 70)]
+STOPS = [("চিটাগাং রোড", "Chittagong Road", 23.6979, 90.5094, 0, 0), ("কাঁচপুর", "Kanchpur", 23.70395, 90.52565, 2, 8), ("মদনপুর", "Madanpur", 23.69151, 90.54726, 4.8, 19), ("গাউসিয়া", "Gausia", 23.7853, 90.56879, 17.2, 70)]
 
 
 def road_line():
