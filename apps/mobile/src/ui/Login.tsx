@@ -43,11 +43,10 @@ export function Login({ lang, setLang, onDemo, onLive }: { lang: Lang; setLang: 
   const who: [string, IconName, string, string][] = [['student@demo', 'person', x('শিক্ষার্থী', 'Student'), '#194FC0'], ['driver@demo', 'directions_bus', x('চালক', 'Driver'), '#006858'], ['admin@demo', 'grid_view', x('অ্যাডমিন', 'Admin'), '#3849B2']];
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-      <View style={{ backgroundColor: '#102B4B', paddingHorizontal: 22, paddingTop: 14, paddingBottom: 44 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={bn ? 'Switch to English' : 'বাংলায় দেখুন'} onPress={() => setLang(bn ? 'en' : 'bn')} style={{ alignSelf: 'flex-end', minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' }}><T b c="#FFF">{bn ? 'English' : 'বাংলা'}</T></Pressable>
-        <View style={{ width: 62, height: 62, borderRadius: 19, backgroundColor: '#FFB53D', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}><Icon n="directions_bus" s={36} c="#102B4B" /></View>
-        <T a11y="header" s={29} b c="#FFF">AI-BTLAS</T>
-        <T s={16.5} c="#D5E2F3">{x('বাস মিস নয়। স্টপ মিস নয়।', 'Never miss your bus. Never miss your stop.')}</T>
+      <View style={{ backgroundColor: '#102B4B', paddingHorizontal: 22, paddingTop: 20, paddingBottom: 44, flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+        <View style={{ width: 54, height: 54, borderRadius: 17, backgroundColor: '#FFB53D', alignItems: 'center', justifyContent: 'center' }}><Icon n="directions_bus" s={32} c="#102B4B" /></View>
+        <View style={{ flex: 1 }}><T a11y="header" s={24} b c="#FFF">AI-BTLAS</T><T s={14} c="#D5E2F3">{x('বাস মিস নয়। স্টপ মিস নয়।', 'Never miss your bus or stop.')}</T></View>
+        <Pressable accessibilityRole="button" accessibilityLabel={bn ? 'Switch to English' : 'বাংলায় দেখুন'} onPress={() => setLang(bn ? 'en' : 'bn')} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' }}><T b c="#FFF">{bn ? 'English' : 'বাংলা'}</T></Pressable>
       </View>
       <View style={{ marginTop: -24, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: t.bg, padding: 22, gap: 15 }}>
         <T a11y="header" s={23} b>{mode === 'in' ? x('লগইন করুন', 'Sign in') : x('শিক্ষার্থী নিবন্ধন', 'Student registration')}</T>

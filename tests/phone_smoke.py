@@ -30,7 +30,8 @@ def words():
 
 def tap(label, tries=10):
     for i in range(tries):
-        for n in nodes():
+        # The last match wins: a heading can carry the same words as the button below it.
+        for n in reversed(nodes()):
             if label in (n.get("text"), n.get("content-desc")):
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
                 if y2 > y1:
@@ -41,6 +42,7 @@ def tap(label, tries=10):
         if i > 3:
             adb("input", "swipe", "500", "1100", "500", "700", "300")
         time.sleep(2)
+    shot("failure")
     crash()
     sys.exit(f"FAIL: '{label}' not found. On screen: {words()}")
 

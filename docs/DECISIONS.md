@@ -6,6 +6,10 @@
 - **D-005 Late risk.** `Plate` is read as P(late | boarded).
 - **D-006 No university for now.** Any email; an administrator approves accounts.
 - **D-007 Maps.** Owner asked for Google Maps inside the app (31 Dec 2026). Google lists Android Maps SDK use as unlimited at no charge, but requires a billing account. Only that API may be enabled. The traffic layer is display only: it must not be read, stored or used as research data. Traffic features for research come from our own bus speeds. The web demo stays on the schematic map because web map loads are billed above a cap.
+- **D-011 Default map.** MapLibre with OpenFreeMap tiles and OpenStreetMap data: pan and zoom inside the app, no key, card or fee. The Google map stays optional behind a key.
+- **D-012 Sign-in.** The role comes from the account and there is no role switch. Demo accounts (`@demo`) exist only inside the app and never reach a server.
+- **D-013 Driver location.** A visible foreground service started by the driver sends points every 5 seconds until the trip ends. No background-location permission. Its token works for that trip only.
+- **D-014 Boarding code.** Six digits on the driver's phone, changed every minute, are used until camera scanning is written.
 - **D-008 Test signing.** Test APKs use the public template debug key so updates install over each other. A private key is required before any pilot.
 - **D-009 Sessions.** Random tokens stored as hashes, so a session can be revoked at once.
 - **D-010 Defaults fixed from the design.** Arrival alarms start on; waiting states show a clock, not a tick; driver SOS is a separate button.
