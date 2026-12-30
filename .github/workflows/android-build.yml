@@ -4,10 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       release: { description: Publish the APK as a pre-release when the phone check passes, type: boolean, default: false }
-permissions: { contents: read }
+      apk_run: { description: Check the APK of an earlier run instead of building (run id), type: string, default: '' }
+permissions: { contents: read, actions: read }
 concurrency: { group: android, cancel-in-progress: true }
 jobs:
   apk:
+    if: inputs.apk_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults: { run: { working-directory: apps/mobile } }
@@ -51,12 +53,13 @@ jobs:
         with: { name: build-reports, path: apps/mobile/android/app/build/reports, retention-days: 3, if-no-files-found: ignore }
   phone:
     needs: apk
+    if: ${{ !cancelled() && needs.apk.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: emulator-apk, path: out }
+        with: { name: emulator-apk, path: out, run-id: "${{ inputs.apk_run || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Start the server with test accounts
         working-directory: services/api
         run: |
@@ -81,13 +84,13 @@ jobs:
         env:
           DB_FILE: /tmp/live.db
   release:
-    if: inputs.release
+    if: ${{ inputs.release && !cancelled() && needs.phone.result == 'success' }}
     needs: phone
     runs-on: ubuntu-latest
-    permissions: { contents: write }
+    permissions: { contents: write, actions: read }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: btlas-apk, path: out }
+        with: { name: btlas-apk, path: out, run-id: "${{ inputs.apk_run || github.run_id }}", github-token: "${{ github.token }}" }
       - run: |
           printf 'Test build, Android 7 or later. Sign in with a demo account (student@demo, driver@demo or admin@demo, password demo1234) to try it without a server: **everything in those accounts is simulated.** Real GPS tracking needs the server, see docs/LIVE_TEST.md.\n\nChecked on an Android 11 emulator only, not yet on a real phone.\n\n```\n%s\n```\n' "$(cat out/SHA256SUMS.txt)" > notes.md
           gh release create "v0.1.0-build${GITHUB_RUN_NUMBER}" out/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "AI-BTLAS demo 0.1.0 (build ${GITHUB_RUN_NUMBER})" --notes-file notes.md

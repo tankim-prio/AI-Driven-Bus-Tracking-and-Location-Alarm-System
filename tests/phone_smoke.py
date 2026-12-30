@@ -76,6 +76,8 @@ def awake():
     time.sleep(3)
 
 
+# A slow emulator can report that its own launcher hangs; that message would cover the app.
+adb("settings", "put", "global", "hide_error_dialogs", "1")
 for x in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"):
     adb("pm", "grant", PKG, f"android.permission.{x}")
 adb("am", "start", "-W", "-n", f"{PKG}/.MainActivity")
