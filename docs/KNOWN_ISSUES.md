@@ -1,5 +1,5 @@
 # Known issues
-1. The Kotlin code has never been compiled; the first build may need fixes.
+1. Tested on one emulator only. Sound, vibration, stopping the alarm, restart recovery and real phone brands are unchecked.
 2. Stop coordinates are rough guesses and must be surveyed. Route distance is measured along straight lines between stops.
 3. Risk levels are uncalibrated. ETA uses recent pace and the timetable, not a trained model.
 4. Some phone makers block alarms to save power. Delivery is not guaranteed.

@@ -7,7 +7,10 @@
 | AI pipeline tests | 3 passed |
 | Production JavaScript bundle and native interface generation | succeeded |
 | Browser click-through at 390 x 844 | completed |
-| Android compile, APK, any phone | **not run** |
+| APK build and signature | succeeded ([run](https://github.com/tankim-prio/AI-Driven-Bus-Tracking-and-Location-Alarm-System/actions/runs/52838963235)) |
+| Android 11 emulator: open app, choose a bus, 30-second alarm on a locked screen | passed. It checks that the notification was posted, not that it was heard. An x86 build of the same code was used |
+| Google map | **not run**, no key |
+| Any real phone | **not run** |
 
 | Cases | Covered by automated tests |
 |---|---|
@@ -16,7 +19,7 @@
 | TC-01, 30 | logic only (early-bus stage; unknown data suppresses the ETA) |
 | TC-03, 04, 05, 06, 08, 12, 14, 15, 17, 18, 20, 21, 22, 29 | not yet tested as specified |
 
-## Phone test for the first APK
+## Phone test for build 4
 1. Install, open, and complete one student journey.
 2. Alarm > Test the alarm on this phone. Allow notifications and exact timing, start the 30-second test, lock the phone.
 3. Report: phone model, Android version, did it ring, how late, did it stop within a minute.
