@@ -84,6 +84,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
         versionName "0.1.0"
+        // react-native-maps 1.29 calls a method that React Native 0.89 marks as deprecated. Keep it a warning.
+        externalNativeBuild { cmake { cppFlags "-Wno-error=deprecated-declarations" } }
         manifestPlaceholders = [mapsApiKey: System.getenv("MAPS_API_KEY") ?: ""]
     }
     signingConfigs {
