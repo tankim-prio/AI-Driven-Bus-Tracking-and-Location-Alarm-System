@@ -1,0 +1,210 @@
+﻿id,title,state
+C01,"স্বাগতম",works in demo
+C02,"ভাষা বাছুন",works in demo
+C03,"আপনার যাত্রা",works in demo
+C04,"প্রবেশ করুন",design only
+C05,"বিশ্ববিদ্যালয়",design only
+C06,"শিক্ষার্থী নিবন্ধন",design only
+C07,"অ্যাকাউন্ট তৈরি",design only
+C08,"পরিচয় যাচাই",design only
+C09,"পাসওয়ার্ড উদ্ধার",design only
+C10,"নতুন পাসওয়ার্ড",design only
+C11,"যাচাই চলছে",design only
+C12,"ডেমো প্রোফাইল",works in demo
+C13,"দ্বিতীয় ধাপ",design only
+C14,"অ্যাকাউন্ট স্থগিত",design only
+C15,"সেটিংস",design only
+C16,"প্রোফাইল বদলান",design only
+C17,"পড়ার সুবিধা",works in demo
+C18,"ডিভাইস ও সেশন",design only
+C19,"অনুমতি",design only
+C20,"লোকেশন",design only
+C21,"নোটিফিকেশন",design only
+C22,"গবেষণায় অংশগ্রহণ",design only
+C23,"ব্যক্তিগত ডেটা",design only
+C24,"গোপনীয়তা নীতি",design only
+C25,"ব্যবহারের শর্ত",design only
+C26,"সহায়তা",design only
+C27,"লগ আউট",design only
+C28,"অ্যাকাউন্ট মুছুন",design only
+C29,"অনুরোধ নিবন্ধিত",design only
+C30,"কাছের ডিভাইস",design only
+C31,"ক্যামেরা",design only
+C32,"ব্যাকগ্রাউন্ড সেবা",design only
+C33,"সম্মতি প্রত্যাহার",design only
+C34,"ওয়েব অনুরোধ",design only
+S01,"শুভ সকাল, তানভীর",works in demo
+S02,"যাত্রা পরিকল্পনা",works in demo
+S03,"স্টপ নির্বাচন",design only
+S04,"পরীক্ষা মোড",works in demo
+S05,"বাস বাছুন",works in demo
+S06,"ট্রিপের বিস্তারিত",works in demo
+S07,"পছন্দের যাত্রা",design only
+S08,"লাইভ ট্র্যাকিং",works in demo
+S09,"কেন বাস ০২?",works in demo
+S10,"দেরির ঝুঁকি",design only
+S11,"স্মার্ট অ্যালার্ম",works in demo
+S12,"শব্দ ও সময়",design only
+S13,"নিয়মিত যাত্রা",design only
+S14,"অ্যালার্ম পরীক্ষা",works in demo
+S15,"ব্যক্তিগত শেখা",works in demo
+S16,"প্রস্তুতি নিন",works in demo
+S17,"এখন বের হোন",works in demo
+S18,"বাস কাছেই",works in demo
+S19,"বাস এসে গেছে",works in demo
+S20,"বাস শনাক্তকরণ",works in demo
+S21,"QR স্ক্যান",works in demo
+S22,"ম্যানুয়াল যাচাই",works in demo
+S23,"ভুল বাস",works in demo
+S24,"আগেই উঠেছেন",works in demo
+S25,"ওঠা নিশ্চিত",works in demo
+S26,"চলমান যাত্রা",works in demo
+S27,"গন্তব্য অ্যালার্ম",works in demo
+S28,"সাময়িক বিরতি",works in demo
+S29,"গন্তব্য কাছেই",works in demo
+S30,"নামার প্রস্তুতি",works in demo
+S31,"পরের স্টপ",works in demo
+S32,"গাউসিয়া পৌঁছেছেন",works in demo
+S33,"ভাড়ার হিসাব",works in demo
+S34,"যাচাই অপেক্ষমাণ",works in demo
+S35,"ডিজিটাল রসিদ",works in demo
+S36,"বাস মিস হয়েছে",works in demo
+S37,"বিকল্প যাত্রা",works in demo
+S38,"সমস্যা জানান",works in demo
+S39,"বিজ্ঞপ্তি",works in demo
+S40,"জরুরি সহায়তা",works in demo
+S41,"বার্তা পাঠানো হয়েছে",works in demo
+S42,"আমার যাত্রা",works in demo
+S43,"বাসের সময়সূচি",works in demo
+S44,"ট্রাফিক",design only
+S45,"বড় মানচিত্র",works in demo
+S46,"বাস বদলাবেন?",works in demo
+S47,"যাত্রা বাতিল",works in demo
+S48,"যাত্রার রেটিং",works in demo
+S49,"AI সহকারী",works in demo
+S50,"Good morning",works in demo
+S51,"রাতের মোড",works in demo
+S52,"শেখা মুছবেন?",design only
+S53,"স্নুজ চলছে",works in demo
+S54,"যাচাই বাকি",works in demo
+S55,"রসিদ সংরক্ষণ",design only
+S56,"অভিযোগ গ্রহণ",works in demo
+S57,"বাস বিকল",works in demo
+S58,"SOS গৃহীত",works in demo
+D01,"আজকের দায়িত্ব",works in demo
+D02,"দৈনিক সময়সূচি",works in demo
+D03,"সংযোগের অবস্থা",works in demo
+D04,"গাড়ির তথ্য",design only
+D05,"ট্রিপ যাচাই",works in demo
+D06,"নেভিগেশন",works in demo
+D07,"ভয়েস নির্দেশনা",design only
+D08,"পরবর্তী স্টপ",works in demo
+D09,"স্টপে পৌঁছেছেন",works in demo
+D10,"বিরতি",works in demo
+D11,"ট্রিপ QR",works in demo
+D12,"ওঠা যাচাই",works in demo
+D13,"যাত্রী সারাংশ",works in demo
+D14,"নগদ যাচাই",works in demo
+D15,"বাস বিকল",works in demo
+D16,"জরুরি সহায়তা",works in demo
+D17,"ট্রিপ শেষ করবেন?",works in demo
+D18,"ট্রিপ সম্পন্ন",works in demo
+D19,"ট্রিপের ইতিহাস",works in demo
+D20,"চালক সহকারী",works in demo
+D21,"রুট সমস্যা",works in demo
+D22,"হিসাব মেলান",design only
+D23,"ভাড়া সংগ্রহ",works in demo
+D24,"বার্তা পাঠানো হয়েছে",works in demo
+A01,"পরিবহন সারাংশ",works in demo
+A02,"ফ্লিট ম্যাপ",works in demo
+A03,"বাসের বিস্তারিত",works in demo
+A04,"সব মডিউল",works in demo
+A05,"শিক্ষার্থী",design only
+A06,"শিক্ষার্থী তথ্য",design only
+A07,"শিক্ষার্থী ফর্ম",design only
+A08,"চালক ব্যবস্থাপনা",design only
+A09,"চালক ফর্ম",design only
+A10,"বাস তালিকা",design only
+A11,"গাড়ির ফর্ম",design only
+A12,"রুট ব্যবস্থাপনা",design only
+A13,"স্টপের ক্রম",design only
+A14,"সময়সূচি",design only
+A15,"সক্রিয় ট্রিপ",works in demo
+A16,"যাত্রী ব্যবস্থাপনা",works in demo
+A17,"ভাড়ার নীতি",works in demo
+A18,"ভাড়া সম্পাদনা",works in demo
+A19,"লেনদেন",works in demo
+A20,"ভাড়া আপত্তি",design only
+A21,"আদায় বিশ্লেষণ",design only
+A22,"ট্রাফিক বিশ্লেষণ",design only
+A23,"AI পরামর্শ",design only
+A24,"জরুরি কেন্দ্র",works in demo
+A25,"ঘটনার বিবরণ",works in demo
+A26,"অভিযোগ",works in demo
+A27,"রক্ষণাবেক্ষণ",design only
+A28,"সার্ভিস লগ",design only
+A29,"গবেষণা বিশ্লেষণ",design only
+A30,"মডেল মূল্যায়ন",design only
+A31,"ভূমিকা ও অনুমতি",design only
+A32,"নিরীক্ষার ইতিহাস",works in demo
+A33,"রিপোর্ট কেন্দ্র",design only
+A34,"রিপোর্ট ফিল্টার",design only
+A35,"সিস্টেম সেটিংস",design only
+A36,"রপ্তানি যাচাই",design only
+A37,"রিপোর্ট প্রস্তুত",design only
+A38,"অ্যাডমিন সহকারী",works in demo
+A39,"প্রশাসনিক বার্তা",design only
+A40,"আরও মডিউল",works in demo
+A41,"পরিচয় অনুমোদন",works in demo
+A42,"পরিবর্তন যাচাই",design only
+A43,"যাত্রার ইতিহাস",design only
+A44,"বরাদ্দ",design only
+A45,"চালকের কার্যকারিতা",design only
+A46,"রুট ফর্ম",design only
+A47,"বিকল্প পথ",works in demo
+A48,"স্টপের অবস্থান",design only
+A49,"ট্রিপ সময়সূচি",design only
+A50,"ওঠা ও নামা",design only
+A51,"নীতির অনুমোদন",design only
+A52,"লেনদেন নিরীক্ষা",design only
+A53,"চাহিদা ও ব্যস্ত সময়",design only
+A54,"ঘটনা আপডেট",design only
+A55,"টিকিটের উত্তর",works in demo
+A56,"অ্যালার্ম বিশ্লেষণ",works in demo
+A57,"ডেটার মান",works in demo
+A58,"গবেষণার ডেটা",design only
+A59,"মডেল কার্ড",design only
+A60,"ব্যাকআপ ও পুনরুদ্ধার",design only
+A61,"বার্তা প্রিভিউ",design only
+X01,"অপেক্ষা করুন",design only
+X02,"বাস পাওয়া যায়নি",design only
+X03,"পুরোনো GPS",works in demo
+X04,"ইন্টারনেট নেই",design only
+X05,"ট্রাফিক অজানা",design only
+X06,"সিঙ্ক সম্পন্ন",design only
+X07,"সেবা অপ্রাপ্য",design only
+X08,"প্রবেশাধিকার নেই",design only
+X09,"সেশন শেষ",design only
+X10,"AI অনুপস্থিত",design only
+X11,"নির্ভুলতা কম",design only
+X12,"বাস পূর্ণ",design only
+X13,"তথ্য মিলছে না",design only
+X14,"QR মেয়াদ শেষ",design only
+X15,"অ্যালার্মের অনুমতি নেই",design only
+X16,"ফোন চালু হয়েছে",design only
+X17,"অনুরোধ আটকে আছে",design only
+X18,"সিগন্যাল ফিরে এসেছে",design only
+X19,"প্রোফাইল যাচাই",design only
+X20,"সিটের তথ্য অনিশ্চিত",design only
+S59,"বাসের আসন",works in demo
+S60,"শিক্ষার্থী পরিচয়",design only
+D25,"চালক প্রোফাইল",design only
+D26,"GPS বিচ্ছিন্ন",design only
+D27,"রুটের বাইরে",design only
+D28,"ট্রিপ পুনরায় শুরু",works in demo
+A62,"প্রতিষ্ঠান সেটিংস",design only
+A63,"সার্ভার পর্যবেক্ষণ",design only
+A64,"বাতিল ট্রিপ",design only
+A65,"পাসওয়ার্ড ও MFA",design only
+A66,"রিপোর্ট প্রিভিউ",design only
+A67,"দ্বৈত বরাদ্দ",design only

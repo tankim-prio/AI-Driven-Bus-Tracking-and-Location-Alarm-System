@@ -1,0 +1,11 @@
+# Decisions
+- **D-001 Colours.** The UI handoff palette replaces SPEC Part 34.
+- **D-002 Boarding.** QR first. Sensor detection stays in shadow mode until validated.
+- **D-003 GPS freshness.** LIVE age limit is max(15 s, 1.5 x reporting interval). SPEC Part 10's fixed 15 s conflicts with the 15-30 s interval in Part 9.
+- **D-004 Alarm lead times.** Stage 1 = preparation + walk + margin, stage 2 = walk + margin, stage 3 = 5 minutes. Stage 4 needs a confirmed arrival.
+- **D-005 Late risk.** `Plate` is read as P(late | boarded).
+- **D-006 No university for now.** Any email; an administrator approves accounts.
+- **D-007 Maps.** Owner asked for Google Maps inside the app (31 Dec 2026). Google lists Android Maps SDK use as unlimited at no charge, but requires a billing account. Only that API may be enabled. The traffic layer is display only: it must not be read, stored or used as research data. Traffic features for research come from our own bus speeds. The web demo stays on the schematic map because web map loads are billed above a cap.
+- **D-008 Test signing.** Test APKs use the public template debug key so updates install over each other. A private key is required before any pilot.
+- **D-009 Sessions.** Random tokens stored as hashes, so a session can be revoked at once.
+- **D-010 Defaults fixed from the design.** Arrival alarms start on; waiting states show a clock, not a tick; driver SOS is a separate button.

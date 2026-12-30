@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+.env*
+dist/
+android/build/
+android/app/build/
+.gradle/
+*.keystore
+!debug.keystore
+*.jks
+datasets/raw/
