@@ -41,6 +41,11 @@ jobs:
           $T/aapt2 dump badging out/*.apk | grep -E "^package|sdkVersion|targetSdk|uses-permission|native-code|application-label:"
       - uses: actions/upload-artifact@v4
         with: { name: btlas-apk, path: apps/mobile/out, retention-days: 7 }
+      - name: Build the same code for the x86 emulator
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - uses: actions/upload-artifact@v4
+        with: { name: emulator-apk, path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk, retention-days: 1 }
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: build-reports, path: apps/mobile/android/app/build/reports, retention-days: 3, if-no-files-found: ignore }
@@ -51,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: btlas-apk, path: out }
+        with: { name: emulator-apk, path: out }
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
