@@ -83,6 +83,7 @@ jobs:
           script: adb install out/*.apk && python3 tests/phone_smoke.py
         env:
           DB_FILE: /tmp/live.db
+          STYLE: "1"
   release:
     if: ${{ inputs.release && !cancelled() && needs.phone.result == 'success' }}
     needs: phone

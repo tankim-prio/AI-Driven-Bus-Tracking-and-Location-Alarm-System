@@ -89,6 +89,10 @@ tap("Sign in")
 time.sleep(20)
 shot("student-map")
 seen = words()
+print(subprocess.run("adb logcat -d | grep -iE 'mbgl|maplibre|glyph' | tail -25 | cut -c1-260", shell=True, capture_output=True, text=True).stdout)
+if os.environ.get("STYLE"):
+    st = json.load(urllib.request.urlopen(urllib.request.Request("https://tiles.openfreemap.org/styles/liberty", headers={"User-Agent": "AI-BTLAS check"}), timeout=30))
+    print("glyphs", st["glyphs"], [(l["id"], l["layout"]["text-field"], l["layout"].get("text-font"), l.get("minzoom")) for l in st["layers"] if "text-field" in l.get("layout", {})])
 print("map note:", [x for x in seen if "map" in x.lower() or "OpenFreeMap" in x])
 MAP_OK = not any("Road map unavailable" in x for x in seen)
 assert "Driver" not in seen and "Admin" not in seen, "another role is visible to the student"
