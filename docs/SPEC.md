@@ -45,7 +45,7 @@ https://github.com/tankim-prio/Bus-Tracking-And-Alarming-Location-System
 
 আগের GPS/IoT পরিকল্পনা ও Flutter/Dart কোডে আলাদা Passenger ও Driver app, Firebase Auth ও Realtime Database, Google Maps, nearby driver, GPS sharing, ride request, basic ETA, driver notification, fare, trip history ও rating ছিল। প্রাথমিক পরিদর্শনে ride-sharing logic দেখা গেছে।
 
-Partial • পুরোনো GitHub review ও preliminary literature review। আগের পরিদর্শনে Flutter snapshot 2e27cb6-এ car, CNG ও bike, আলাদা apps, fare-এ distance-এর বদলে duration ও client-side server token পাওয়া গেছে। পুরোনো secret ব্যবহার নয়। মালিক যাচাই করে সক্রিয় leaked credential বাতিল করবেন।
+Partial • পুরোনো GitHub review ও preliminary literature review। আগের পরিদর্শনে Flutter snapshot 2e27cb6-এ car, CNG ও bike, আলাদা apps, fare-এ distance-এর বদলে duration ব্যবহার পাওয়া গেছে। আগের কোনো secret নতুন কোডে ব্যবহার নয়।
 
 নতুন কোডে scheduled bus, unified roles, Kotlin alarms, probabilistic ETA, multisensor verification, React admin, versioned fare ও গবেষণা pipeline আনুন। পুরোনো repo অক্ষত রাখুন। কোড পুনর্ব্যবহারে license ও security review করুন।
 
