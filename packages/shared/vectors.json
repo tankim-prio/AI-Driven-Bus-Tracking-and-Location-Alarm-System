@@ -1,0 +1,46 @@
+{
+  "note": "Shared test vectors. The TypeScript core and the Python core must both reproduce these. All values are fictional examples from the master specification.",
+  "fare": [
+    {"km": 20, "rate": 2.5, "min": 10, "discount": 0.5, "base": 50, "total": 25},
+    {"km": 2, "rate": 2.5, "min": 10, "discount": 0.5, "base": 10, "total": 5},
+    {"km": 20, "rate": 2.5, "min": 10, "discount": 0, "base": 50, "total": 50}
+  ],
+  "failure": [
+    {"miss": 0.60, "late": 0.03, "failure": 0.612},
+    {"miss": 0.10, "late": 0.08, "failure": 0.172},
+    {"miss": 0.02, "late": 0.35, "failure": 0.363},
+    {"miss": 0.01, "late": 0.70, "failure": 0.703}
+  ],
+  "quality": [
+    {"age": 3, "acc": 12, "interval": 5, "onRoute": true, "state": "LIVE"},
+    {"age": 15, "acc": 30, "interval": 5, "onRoute": true, "state": "LIVE"},
+    {"age": 28, "acc": 12, "interval": 30, "onRoute": true, "state": "LIVE"},
+    {"age": 28, "acc": 12, "interval": 5, "onRoute": true, "state": "DEGRADED"},
+    {"age": 5, "acc": 60, "interval": 5, "onRoute": true, "state": "DEGRADED"},
+    {"age": 91, "acc": 10, "interval": 30, "onRoute": true, "state": "STALE"},
+    {"age": 5, "acc": 120, "interval": 5, "onRoute": true, "state": "UNKNOWN"},
+    {"age": 5, "acc": 10, "interval": 5, "onRoute": false, "state": "UNKNOWN"}
+  ],
+  "alarmLeads": [
+    {"prep": 5, "walk": 7, "safety": 3, "leads": [15, 10, 5]},
+    {"prep": 3, "walk": 5, "safety": 2, "leads": [10, 7, 5]},
+    {"prep": 8, "walk": 7, "safety": 3, "leads": [18, 10, 5]},
+    {"prep": 2, "walk": 3, "safety": 2, "leads": [7, 5, 3]}
+  ],
+  "boarding": [
+    {"from": "waiting", "event": "qr_ok", "to": "confirmed"},
+    {"from": "waiting", "event": "manual_request", "to": "pending"},
+    {"from": "pending", "event": "manual_approve", "to": "confirmed"},
+    {"from": "pending", "event": "manual_reject", "to": "waiting"},
+    {"from": "confirmed", "event": "qr_ok", "to": "confirmed"},
+    {"from": "confirmed", "event": "temp_exit", "to": "temp_exit"},
+    {"from": "temp_exit", "event": "qr_ok", "to": "confirmed"},
+    {"from": "temp_exit", "event": "complete", "to": "completed"},
+    {"from": "confirmed", "event": "complete", "to": "completed"},
+    {"from": "waiting", "event": "cancel", "to": "cancelled"},
+    {"from": "waiting", "event": "bus_departed", "to": "missed"},
+    {"from": "confirmed", "event": "bus_departed", "to": "confirmed"},
+    {"from": "completed", "event": "qr_ok", "to": "completed"},
+    {"from": "cancelled", "event": "qr_ok", "to": "cancelled"}
+  ]
+}
