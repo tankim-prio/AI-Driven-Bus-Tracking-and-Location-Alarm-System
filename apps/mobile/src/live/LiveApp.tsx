@@ -32,13 +32,13 @@ const signal = (l: L, t: Trip | undefined, failed: boolean): Spec['badge'] => {
   if (t.location.quality === 'LIVE') return { label: `LIVE • ${ago}`, tone: 'good' };
   return t.location.lat === null ? { label: l.t('GPS নেই', 'No GPS'), tone: 'warn' } : { label: l.t(`পুরোনো • ${ago}`, `Old • ${ago}`), tone: 'warn' };
 };
-function liveMap(l: L, r: RouteInfo | undefined, trips: Trip[], failed: boolean, o: { focus?: string; me?: number; own?: P } = {}): MapData | undefined {
+function liveMap(l: L, r: RouteInfo | undefined, trips: Trip[], failed: boolean, o: { focus?: string; me?: number; own?: P; follow?: boolean } = {}): MapData | undefined {
   if (!r || r.stops.length < 2) return undefined;
   const line: LinePoint[] = r.line.length > 1 ? r.line.map(([lat, lon, km]) => [lon, lat, km]) : r.stops.map(s => [s.lon, s.lat, s.km]);
   const buses = trips.filter(t => running(t) && t.location.lat !== null);
   const live = !failed && buses.some(t => t.location.quality === 'LIVE');
   return {
-    demo: !live, tag: failed ? l.t('সংযোগ নেই', 'OFFLINE') : live ? 'LIVE' : buses.length ? l.t('শেষ জানা অবস্থান', 'Last known position') : l.t('এখন কোনো বাস চলছে না', 'No bus is running'),
+    follow: o.follow, demo: !live, tag: failed ? l.t('সংযোগ নেই', 'OFFLINE') : live ? 'LIVE' : buses.length ? l.t('শেষ জানা অবস্থান', 'Last known position') : l.t('এখন কোনো বাস চলছে না', 'No bus is running'),
     stops: r.stops.map((s, i) => ({ id: String(i), name: stop(l, r, i), at: [s.lon, s.lat], me: o.me === i, up: i % 2 === 1 && i < r.stops.length - 1 })),
     roads: r.stops.slice(1).map((s, i) => ({ level: r.traffic[i]?.level ?? 'unknown', at: slice(line, r.stops[i]!.km, s.km) })),
     buses: buses.map(t => ({ id: t.id, label: l.n(t.bus), at: [t.location.lon!, t.location.lat!], color: failed || t.location.quality === 'STALE' || t.location.quality === 'UNKNOWN' ? '#5E6E80' : t.location.quality === 'LIVE' ? '#0A6B4F' : '#A84300', focus: o.focus === t.id })),
@@ -141,10 +141,11 @@ function Driver({ l }: { l: L }) {
     // The driver sees the phone's own position at once; students see it after the server accepts it.
     const own: Trip = fresh && g ? { ...now, location: { ...now.location, lat: g.lat, lon: g.lon, quality: 'LIVE' } } : now;
     return <SpecView lang={l.lang} spec={{
-      title: '', pattern: 'full', map: liveMap(l, r, [own], false, { focus: now.id, me: ni }), badge: fresh ? { label: g!.error ? t('GPS চালু • নেট নেই', 'GPS on • no network') : t('GPS চালু', 'GPS on'), tone: g!.error ? 'warn' : 'good' } : { label: g?.running ? t('GPS খুঁজছে', 'Finding GPS') : t('GPS বন্ধ', 'GPS off'), tone: 'bad' },
+      title: '', pattern: 'full', map: liveMap(l, r, [own], false, { focus: now.id, me: ni, follow: true }), badge: fresh ? { label: g!.error ? t('GPS চালু • নেট নেই', 'GPS on • no network') : t('GPS চালু', 'GPS on'), tone: g!.error ? 'warn' : 'good' } : { label: g?.running ? t('GPS খুঁজছে', 'Finding GPS') : t('GPS বন্ধ', 'GPS off'), tone: 'bad' },
       kicker: `${t('বাস', 'BUS')} ${n(now.bus)} • ${state(l, now)}`, head: `${t('পরের স্টপ', 'Next')}: ${stop(l, r, ni)}`, desc: t(`${n(now.occupancy.waiting[ni] ?? 0)} জন অপেক্ষায় • ${n(now.location.speed == null ? '—' : Math.round(now.location.speed))} কিমি/ঘণ্টা`, `${now.occupancy.waiting[ni] ?? 0} waiting • ${now.location.speed == null ? '—' : Math.round(now.location.speed)} km/h`),
-      rows: [{ label: t('সার্ভারে পাঠানো', 'Sent to the server'), value: g?.sentAt ? n(clock(g.sentAt)) : t('এখনো না', 'Not yet') }, { label: t('ফোনে জমা পয়েন্ট', 'Points waiting on the phone'), value: n(g?.queued ?? 0) }, ...(g?.running ? [] : [{ label: t('GPS চালু করুন', 'Turn on GPS'), icon: 'gps_fixed' as IconName, onPress: () => l.run(() => track(now.id)) }]), { label: t('অনুরোধ ও নগদ', 'Requests and cash'), value: n((asks.data?.boarding.length ?? 0) + (asks.data?.cash.length ?? 0)), onPress: () => l.go('riders') }, sure ? { label: t('নিশ্চিত, ট্রিপ শেষ', 'Yes, end the trip'), danger: true, onPress: () => drive(now.id, 'end') } : { label: t('ট্রিপ শেষ করুন', 'End trip'), onPress: () => setSure(true) }],
-      action: now.status === 'paused' ? { label: t('আবার চালু', 'Resume'), onPress: () => drive(now.id, 'resume') } : { label: t('বিরতি', 'Pause'), onPress: () => drive(now.id, 'pause') },
+      rows: [{ label: t('সার্ভারে পাঠানো', 'Sent to the server'), value: g?.sentAt ? n(clock(g.sentAt)) : t('এখনো না', 'Not yet') }, { label: t('ফোনে জমা পয়েন্ট', 'Points waiting on the phone'), value: n(g?.queued ?? 0) }, ...(g?.running ? [] : [{ label: t('GPS চালু করুন', 'Turn on GPS'), icon: 'gps_fixed' as IconName, onPress: () => l.run(() => track(now.id)) }]), { label: t('অনুরোধ ও নগদ', 'Requests and cash'), value: n((asks.data?.boarding.length ?? 0) + (asks.data?.cash.length ?? 0)), onPress: () => l.go('riders') }],
+      second: sure ? { label: t('থাক', 'Keep going'), icon: 'close', onPress: () => setSure(false) } : { label: t('ট্রিপ শেষ', 'End trip'), danger: true, icon: 'check_circle', onPress: () => setSure(true) },
+      action: sure ? { label: t('নিশ্চিত, শেষ', 'Yes, end it'), danger: true, onPress: () => drive(now.id, 'end') } : now.status === 'paused' ? { label: t('আবার চালু', 'Resume'), onPress: () => drive(now.id, 'resume') } : { label: t('বিরতি', 'Pause'), onPress: () => drive(now.id, 'pause') },
     }} />;
   }
   const list = trips.data.filter(x => x.status === 'scheduled'), first = list[0];

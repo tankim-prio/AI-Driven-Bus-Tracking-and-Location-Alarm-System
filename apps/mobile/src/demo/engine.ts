@@ -299,10 +299,10 @@ const LINE = makeLine(road.segments, [DEPOT.km, ...STOPS.map(x => x.km)]);
 /** Invented traffic by time of day, so that the colours can be tried. The map says DEMO. */
 const jam = (): Level[] => (s.now >= 480 && s.now < 600 ? ['moderate', 'heavy', 'free'] : s.now >= 960 && s.now < 1140 ? ['heavy', 'moderate', 'moderate'] : ['free', 'free', 'free']);
 const color = (b: BusView) => (b.quality !== 'LIVE' || b.phase === 'scheduled' || b.phase === 'ended' ? '#5E6E80' : b.phase === 'broken' ? '#B3261E' : b.phase === 'paused' || b.late > 2 ? '#A84300' : b.phase === 'at_stop' ? '#194FC0' : '#0A6B4F');
-export function demoMap(m: { buses: BusView[]; me?: number; focus?: string }, lang: 'bn' | 'en', label: (x: string) => string): MapData {
+export function demoMap(m: { buses: BusView[]; me?: number; focus?: string; follow?: boolean }, lang: 'bn' | 'en', label: (x: string) => string): MapData {
   const j = jam();
   return {
-    tag: lang === 'bn' ? 'DEMO • নমুনা বাস' : 'DEMO • simulated', demo: true, lead: slice(LINE, DEPOT.km, 0),
+    tag: lang === 'bn' ? 'DEMO • নমুনা বাস' : 'DEMO • simulated', demo: true, follow: m.follow, lead: slice(LINE, DEPOT.km, 0),
     stops: STOPS.map((x, i) => ({ id: x.en, name: x[lang], at: pointAt(LINE, x.km), me: m.me === i, up: i % 2 === 1 && i < STOPS.length - 1 })),
     roads: STOPS.slice(1).map((x, i) => ({ level: j[i]!, at: slice(LINE, STOPS[i]!.km, x.km) })),
     buses: m.buses.map(b => ({ id: b.t.id, label: label(b.t.bus), at: pointAt(LINE, b.km), color: color(b), focus: m.focus === b.t.id })),

@@ -77,7 +77,7 @@ function RowView({ r, first }: { r: Row; first: boolean }) {
 export function Button({ label, onPress, danger, ghost, icon = 'arrow_forward' }: { label: string; onPress: () => void; danger?: boolean; ghost?: boolean; icon?: IconName }) {
   const t = useTheme(); const c = danger ? RED : t.accent;
   const fg = ghost ? (danger ? (t.dark ? '#FFB4A5' : RED) : t.link) : '#FFF';
-  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ minHeight: 54, borderRadius: 14, backgroundColor: ghost ? t.card : c, borderWidth: ghost ? 1.5 : 0, borderColor: fg, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 }, pressed && { opacity: 0.8 }]}><T s={17} b c={fg}>{label}</T><Icon n={icon} s={20} c={fg} /></Pressable>;
+  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ minHeight: 54, borderRadius: 14, backgroundColor: ghost ? t.card : c, borderWidth: ghost ? 1.5 : 0, borderColor: fg, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 }, pressed && { opacity: 0.8 }]}><T s={17} b c={fg} style={{ flexShrink: 1, textAlign: 'center' }}>{label}</T><Icon n={icon} s={20} c={fg} /></Pressable>;
 }
 
 const kick: Record<Pattern, [string, string]> = { hero: ['স্বাগতম', 'WELCOME'], list: ['সারাংশ', 'OVERVIEW'], form: ['বিবরণ', 'DETAILS'], status: ['অবস্থা', 'STATUS'], warn: ['খেয়াল করুন', 'ATTENTION'], map: ['রুট ০৩', 'ROUTE 03'], full: ['রুট ০৩', 'ROUTE 03'], stats: ['সারাংশ', 'OVERVIEW'], toggle: ['পছন্দ', 'PREFERENCES'], alarm: ['সতর্কতা', 'ALERT'], scan: ['QR • ডেমো', 'QR • DEMO'], chat: ['সহকারী', 'ASSISTANT'] };
@@ -91,7 +91,7 @@ export function SpecView({ spec, lang, children }: { spec: Spec; lang: Lang; chi
   const tone = spec.badge && { good: ['#C9F2DF', '#07432F'], warn: ['#FFF1CE', '#6B3500'], bad: ['#FFD9D2', '#7A1B0C'] }[spec.badge.tone];
   return (
     <View style={{ flex: 1 }}>
-      {spec.map && <MapPanel data={spec.map} lang={lang} h={Math.round(height * (p === 'full' ? 0.44 : 0.33))} />}
+      {spec.map && <MapPanel data={spec.map} lang={lang} h={Math.round(height * (p === 'full' ? 0.4 : 0.31))} />}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: spec.map ? 14 : 0, paddingBottom: 18, gap: 14 }} keyboardShouldPersistTaps="handled">
         <View style={{ borderRadius: 21, overflow: 'hidden', backgroundColor: bg }}>
           <View accessibilityLiveRegion={p === 'alarm' || p === 'warn' ? 'assertive' : 'none'} style={[{ padding: 18 }, center && { alignItems: 'center', paddingVertical: 26 }]}>
@@ -110,9 +110,9 @@ export function SpecView({ spec, lang, children }: { spec: Spec; lang: Lang; chi
         {!!spec.rows?.length && <View style={{ backgroundColor: t.card, borderRadius: 17, borderWidth: 1, borderColor: t.line, paddingHorizontal: 15 }}>{spec.rows.map((r, i) => <RowView key={`${i}${r.label}`} r={r} first={i === 0} />)}</View>}
         {!!spec.footnote && <T s={14} c={t.muted}>{spec.footnote}</T>}
       </ScrollView>
-      {(spec.action || spec.second) && <View style={{ paddingHorizontal: 18, paddingVertical: 10, gap: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
-        {spec.second && <Button ghost {...spec.second} />}
-        {spec.action && <Button {...spec.action} danger={spec.action.danger ?? false} />}
+      {(spec.action || spec.second) && <View style={{ paddingHorizontal: 18, paddingVertical: 10, gap: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, flexDirection: 'row', flexWrap: 'wrap' }}>
+        {spec.second && <View style={{ flexGrow: 1, flexBasis: 120 }}><Button ghost {...spec.second} /></View>}
+        {spec.action && <View style={{ flexGrow: 1.4, flexBasis: 150 }}><Button {...spec.action} danger={spec.action.danger ?? false} /></View>}
       </View>}
     </View>
   );

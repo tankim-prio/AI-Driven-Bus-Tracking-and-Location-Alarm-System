@@ -201,7 +201,7 @@ print("PASS: points saved during a network break arrive later")
 awake()
 shot("driver-after")
 tap("End trip")
-tap("Yes, end the trip")
+tap("Yes, end it")
 time.sleep(4)
 assert "TripLocationService" not in adb("dumpsys", "activity", "services", PKG), "FAIL: location service still running"
 print("PASS: location sharing stops when the trip ends")

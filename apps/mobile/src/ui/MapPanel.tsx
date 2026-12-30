@@ -38,24 +38,24 @@ function Sketch({ data }: { data: MapData }) {
 }
 
 export function MapPanel({ data, h, lang }: { data: MapData; h: number; lang: Lang }) {
-  const [failed, setFailed] = useState(false), [traffic, setTraffic] = useState(true), [whole, setWhole] = useState(true), [n, setN] = useState(0);
+  const [failed, setFailed] = useState(false), [traffic, setTraffic] = useState(true), [mode, setMode] = useState<'whole' | 'follow' | 'free'>(data.follow ? 'follow' : 'whole'), [n, setN] = useState(0);
   const fail = useCallback(() => setFailed(true), []);
   const bn = lang === 'bn', can = data.buses.some(b => b.focus) || !!data.me;
-  const p = { data, traffic, whole, focusKey: n, fail, stopView: (name: string, me: boolean, up: boolean) => <Stop name={name} me={me} up={up} />, busView: (label: string, color: string, big: boolean) => <Bus label={label} color={color} big={big} />, meView: Me };
+  const p = { data, traffic, mode, focusKey: n, fail, stopView: (name: string, me: boolean, up: boolean) => <Stop name={name} me={me} up={up} />, busView: (label: string, color: string, big: boolean) => <Bus label={label} color={color} big={big} />, meView: Me };
   const btn = (icon: IconName, label: string, on: boolean, f: () => void) => <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={f} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? '#194FC0' : '#FFF', elevation: 3, borderWidth: 1, borderColor: '#C9D6E6' }}><Icon n={icon} c={on ? '#FFF' : '#24425F'} /></Pressable>;
   const used = [...new Set(data.roads.map(r => r.level))];
   const names = { free: ['ফাঁকা', 'Clear'], moderate: ['ধীর', 'Slow'], heavy: ['জ্যাম', 'Jam'], unknown: ['তথ্য নেই', 'No data'] };
   return (
     <View style={{ height: h }}>
-      {failed ? <Sketch data={data} /> : GOOGLE_MAPS ? <GoogleMap {...p} /> : <LiveMap {...p} />}
+      <View style={{ flex: 1 }} onTouchMove={() => { if (mode !== 'free') setMode('free'); }}>{failed ? <Sketch data={data} /> : GOOGLE_MAPS ? <GoogleMap {...p} /> : <LiveMap {...p} />}</View>
       <View style={{ position: 'absolute', left: 10, top: 10, gap: 6, alignItems: 'flex-start' }} pointerEvents="none">
         <Text style={[styles.font, { fontSize: 13, fontWeight: '700', color: data.demo ? '#6B3500' : '#07432F', backgroundColor: data.demo ? '#FFE3A3' : '#C9F2DF', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' }]}>{data.tag}</Text>
         {failed && <Text style={[styles.font, { fontSize: 12.5, color: '#132B45', backgroundColor: '#FFFFFFE6', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' }]}>{bn ? 'রাস্তার ম্যাপ আসেনি, শুধু পথ' : 'Road map unavailable, route only'}</Text>}
       </View>
       <View style={{ position: 'absolute', right: 10, top: 10, gap: 8 }}>
         {btn('traffic', bn ? 'ট্রাফিকের রং' : 'Traffic colours', traffic, () => setTraffic(v => !v))}
-        {can && !failed && btn('my_location', bn ? 'বাসের কাছে যান' : 'Go to the bus', false, () => { setWhole(false); setN(x => x + 1); })}
-        {!failed && btn('route', bn ? 'পুরো পথ দেখুন' : 'Show the whole route', false, () => { setWhole(true); setN(x => x + 1); })}
+        {can && !failed && btn('my_location', bn ? 'বাসের সঙ্গে চলুন' : 'Follow the bus', mode === 'follow', () => { setMode('follow'); setN(x => x + 1); })}
+        {!failed && btn('route', bn ? 'পুরো পথ দেখুন' : 'Show the whole route', false, () => { setMode('whole'); setN(x => x + 1); })}
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 8, bottom: 6, gap: 4, alignItems: 'flex-start' }}>
         {traffic && !GOOGLE_MAPS && <View style={{ flexDirection: 'row', gap: 8, backgroundColor: '#FFFFFFE6', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>{used.map(l => <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><View style={{ width: 14, height: 5, borderRadius: 3, backgroundColor: LEVEL_COLOR[l] }} /><T s={12} c="#132B45">{names[l][bn ? 0 : 1]}</T></View>)}</View>}

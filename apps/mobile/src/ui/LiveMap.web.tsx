@@ -13,7 +13,7 @@ const doc = () => (globalThis as any).document;
 const line = (at: P[], color = '') => ({ type: 'Feature', properties: { color }, geometry: { type: 'LineString', coordinates: at } });
 
 /** The same map in the browser demo. */
-export function LiveMap({ data, traffic, focusKey, whole, fail, stopView, busView, meView }: LiveMapProps) {
+export function LiveMap({ data, traffic, focusKey, mode, fail, stopView, busView, meView }: LiveMapProps) {
   const box = useRef<any>(null), map = useRef<any>(null);
   const pins = useRef(new Map<string, { el: any; pin: any }>());
   const [ready, setReady] = useState(false);
@@ -55,9 +55,9 @@ export function LiveMap({ data, traffic, focusKey, whole, fail, stopView, busVie
   }, [ready, where]);
   const focus = data.buses.find(b => b.focus)?.at ?? data.me;
   useEffect(() => {
-    if (!ready) return;
-    if (whole || !focus) map.current?.fitBounds(boundsOf(data), { padding: PAD, duration: 600 }); else map.current?.easeTo({ center: focus, zoom: 14, duration: 600 });
+    if (!ready || mode === 'free') return;
+    if (mode === 'whole' || !focus) map.current?.fitBounds(boundsOf(data), { padding: PAD, duration: 600 }); else map.current?.easeTo({ center: focus, zoom: 14, duration: 600 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusKey, whole, ready]);
+  }, [focusKey, mode, ready, mode === 'follow' ? focus?.join() : '']);
   return <View style={{ flex: 1 }}><View ref={box} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />{items.map(i => { const p = pins.current.get(i.id); return p ? createPortal(i.view, p.el, i.id) : null; })}</View>;
 }
