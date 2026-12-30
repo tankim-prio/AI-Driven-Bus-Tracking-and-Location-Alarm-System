@@ -1,0 +1,253 @@
+import json, os, pathlib, tempfile, uuid
+os.environ.setdefault("DATABASE_URL", f"sqlite:///{tempfile.mkdtemp()}/t.db")
+from datetime import timedelta  # noqa: E402
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from app import core, main  # noqa: E402
+from app.db import Base, CurrentLocation, GpsLog, SessionLocal, User, engine, now  # noqa: E402
+from app.manage import STOPS, world  # noqa: E402
+
+V = json.loads((pathlib.Path(__file__).parents[3] / "packages/shared/vectors.json").read_text())
+PW = "correct horse battery"
+eid = lambda: uuid.uuid4().hex  # noqa: E731
+
+
+@pytest.mark.parametrize("x", V["fare"])
+def test_fare(x):
+    f = core.fare(x["km"], x["rate"], x["min"], x["discount"])
+    assert (float(f["base"]), float(f["total"])) == (x["base"], x["total"])
+
+
+@pytest.mark.parametrize("x", V["failure"])
+def test_failure(x):
+    assert core.failure_risk(x["miss"], x["late"]) == pytest.approx(x["failure"])
+
+
+@pytest.mark.parametrize("x", V["quality"])
+def test_quality(x):
+    assert core.gps_quality(x["age"], x["acc"], x["interval"], x["onRoute"]) == x["state"]
+
+
+@pytest.mark.parametrize("x", V["alarmLeads"])
+def test_leads(x):
+    assert core.alarm_leads(core.Personal(x["prep"], x["walk"], x["safety"])) == x["leads"]
+
+
+@pytest.mark.parametrize("x", V["boarding"])
+def test_boarding(x):
+    assert core.next_journey(x["from"], x["event"]) == x["to"]
+
+
+class W:
+    pass
+
+
+@pytest.fixture
+def w():
+    Base.metadata.drop_all(engine); Base.metadata.create_all(engine)
+    main.attempts.clear()
+    o = W()
+    with TestClient(main.app) as c:
+        o.c = c
+        with SessionLocal() as s:
+            _, _, _, r, trips = world(s, PW)
+            o.route, o.trip, o.trip2 = r.id, trips[0].id, trips[1].id
+        o.h = {}
+        for k in ("admin", "driver"):
+            o.h[k] = login(c, f"{k}@example.edu")
+        for i in (1, 2):
+            add_student(o, i)
+        yield o
+
+
+def login(c, email):
+    r = c.post("/api/v1/auth/login", json={"email": email, "password": PW}); assert r.status_code == 200, r.text
+    return {"Authorization": "Bearer " + r.json()["access_token"]}
+
+
+def add_student(o, i):
+    e = f"s{i}@example.edu"
+    assert o.c.post("/api/v1/auth/register", json=dict(institution_code="DU01", member_id=f"ST-102{i}", name="Test Student", email=e, password=PW)).status_code == 201
+    assert o.c.post("/api/v1/auth/login", json=dict(email=e, password=PW)).json()["detail"] == "account_pending"
+    uid = next(u["id"] for u in o.c.get("/api/v1/admin/users", headers=o.h["admin"]).json() if u["member_id"] == f"ST-102{i}")
+    assert call(o, "admin", "POST", f"/admin/users/{uid}/status", dict(status="active", reason="checked id")).status_code == 200
+    o.h[f"s{i}"] = login(o.c, e)
+
+
+def call(o, who, m, path, body=None):
+    return o.c.request(m, "/api/v1" + path, json=body, headers=o.h.get(who, {}))
+
+
+def choose(o, who="s1", trip=None):
+    r = call(o, who, "POST", "/interests", dict(trip_id=trip or o.trip, from_pos=0, to_pos=3)); assert r.status_code == 200, r.text
+    return r.json()["id"]
+
+
+def board(o, j, who="s1", trip=None, event=None):
+    q = call(o, "driver", "GET", f"/trips/{trip or o.trip}/qr").json()["payload"]
+    return call(o, who, "POST", f"/journeys/{j}/events", dict(event_id=event or eid(), kind="qr", qr=q))
+
+
+def fix(age=0, stop=0, **k):
+    _, _, lat, lon, _, _ = STOPS[stop]
+    return {**dict(event_id=eid(), seq=1, lat=lat, lon=lon, accuracy=10, recorded_at=(now() - timedelta(seconds=age)).isoformat()), **k}
+
+
+def send(o, *f):
+    return call(o, "driver", "POST", f"/trips/{o.trip}/positions/batch", dict(fixes=list(f)))
+
+
+occ = lambda o, t=None: call(o, "s1", "GET", f"/trips/{t or o.trip}").json()["occupancy"]  # noqa: E731
+start = lambda o, t=None: call(o, "driver", "POST", f"/trips/{t or o.trip}/start")  # noqa: E731
+
+
+def test_roles_cannot_be_self_assigned(w):
+    r = w.c.post("/api/v1/auth/register", json=dict(institution_code="DU01", member_id="X-1", name="Eve", email="e@e.co", password=PW, role="admin"))
+    assert r.status_code == 422
+
+
+def test_tc24_wrong_role_and_no_token(w):
+    assert call(w, "s1", "GET", "/admin/analytics").status_code == 403
+    assert call(w, "s1", "POST", f"/trips/{w.trip}/start").status_code == 403
+    assert call(w, "nobody", "GET", "/users/me").status_code == 401
+    assert call(w, "admin", "POST", "/interests", dict(trip_id=w.trip, from_pos=0, to_pos=3)).status_code == 403
+
+
+def test_passwords_hashed_logout_and_refresh_rotation(w):
+    with SessionLocal() as s:
+        assert all(u.password.startswith("$argon2id$") for u in s.query(User))
+    r = w.c.post("/api/v1/auth/login", json=dict(email="s1@example.edu", password=PW)).json()
+    new = w.c.post("/api/v1/auth/refresh", json=dict(refresh_token=r["refresh_token"])); assert new.status_code == 200
+    assert w.c.post("/api/v1/auth/refresh", json=dict(refresh_token=r["refresh_token"])).status_code == 401
+    h = {"Authorization": "Bearer " + new.json()["access_token"]}
+    assert w.c.post("/api/v1/auth/logout", headers=h).status_code == 204
+    assert w.c.get("/api/v1/users/me", headers=h).status_code == 401
+
+
+def test_login_is_rate_limited(w):
+    codes = [w.c.post("/api/v1/auth/login", json=dict(email="x@y.zz", password="wrong")).status_code for _ in range(9)]
+    assert codes[:8] == [401] * 8 and codes[8] == 429
+
+
+def test_suspension_ends_sessions(w):
+    uid = call(w, "s1", "GET", "/users/me").json()["id"]
+    call(w, "admin", "POST", f"/admin/users/{uid}/status", dict(status="suspended", reason="test"))
+    assert call(w, "s1", "GET", "/users/me").status_code == 401
+
+
+def test_tc27_changing_bus_moves_the_wait(w):
+    choose(w); choose(w); assert occ(w)["waiting"][0] == 1
+    choose(w, trip=w.trip2); assert occ(w)["waiting"][0] == 0 and occ(w, w.trip2)["waiting"][0] == 1
+    choose(w); assert occ(w)["waiting"][0] == 1 and occ(w, w.trip2)["waiting"][0] == 0
+
+
+def test_tc23_tc10_repeat_scan_and_reboarding_count_once(w):
+    j = choose(w); start(w); e = eid()
+    assert board(w, j, event=e).json()["state"] == "confirmed"
+    assert board(w, j, event=e).status_code == 200 and board(w, j).status_code == 200
+    assert occ(w)["onboard"] == 1 and occ(w)["waiting"][0] == 0
+    f = call(w, "s1", "GET", f"/journeys/{j}/fare").json(); assert f["total"] == "25.00"
+    call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="temp_exit")); assert occ(w)["onboard"] == 0
+    board(w, j); assert occ(w)["onboard"] == 1 and call(w, "s1", "GET", f"/journeys/{j}/fare").json() == f
+
+
+def test_tc09_wrong_bus_expired_and_forged_codes(w, monkeypatch):
+    j = choose(w); start(w)
+    ev = lambda q: call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="qr", qr=q))  # noqa: E731
+    exp = int(main.time.time()) + 50
+    assert ev(f"BTLAS1|{w.trip2}|{exp}|{main.qr_sign(w.trip2, exp)}").json()["detail"] == "wrong_bus"
+    assert ev(f"BTLAS1|{w.trip}|100|{main.qr_sign(w.trip, 100)}").status_code == 410
+    assert ev(f"BTLAS1|{w.trip}|{exp}|{'0' * 32}").status_code == 422
+    assert occ(w)["onboard"] == 0
+
+
+def test_cannot_touch_another_students_journey(w):
+    j = choose(w); start(w); board(w, j)
+    assert call(w, "s2", "GET", f"/journeys/{j}/fare").status_code == 404
+    assert call(w, "s2", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="complete")).status_code == 404
+    assert call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="manual_approve")).status_code == 403
+
+
+def test_manual_boarding_needs_the_driver(w):
+    j = choose(w); start(w)
+    call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="manual_request")); assert occ(w)["onboard"] == 0
+    r = call(w, "driver", "GET", f"/trips/{w.trip}/requests").json()["boarding"]; assert r[0]["student"] == "ST-••21"
+    assert call(w, "driver", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="manual_approve")).json()["state"] == "confirmed"
+
+
+def test_tc16_tc28_payment_once_and_old_fare_kept(w):
+    j = choose(w); start(w); board(w, j)
+    assert call(w, "admin", "POST", "/admin/fare-policies", dict(rate="9.00", minimum="10", discount="0", source="test")).json()["version"] == 2
+    assert call(w, "driver", "POST", f"/payments/{j}/verify").status_code == 409
+    for _ in range(2): assert call(w, "s1", "POST", f"/payments/{j}/claim").json()["status"] == "claimed"
+    assert call(w, "s1", "POST", f"/payments/{j}/verify").status_code == 403
+    for _ in range(2): r = call(w, "driver", "POST", f"/payments/{j}/verify").json()
+    assert (r["status"], r["total"], r["policy_version"]) == ("verified", "25.00", 1)
+    assert call(w, "admin", "GET", "/admin/analytics").json()["fares"] == {"verified": "25.00"}
+    assert [a["action"] for a in call(w, "admin", "GET", "/admin/audit").json()].count("payment_verified") == 1
+
+
+def test_tc25_old_and_duplicate_points(w):
+    start(w); a, b = fix(2, 0), fix(600, 1)
+    assert send(w, a).json()["accepted"] == 1
+    assert send(w, a, b).json() == dict(accepted=1, duplicate=1, rejected=0, review=0)
+    with SessionLocal() as s:
+        assert s.get(CurrentLocation, w.trip).event_id == a["event_id"] and s.query(GpsLog).count() == 2
+
+
+def test_tc13_invalid_points(w):
+    assert send(w, fix()).status_code == 409
+    start(w)
+    assert send(w, fix(lat=120)).status_code == 422
+    assert send(w, fix(-600)).json()["rejected"] == 1
+    send(w, fix(20)); assert send(w, fix(1, lat=24.9)).json()["review"] == 1
+
+
+def test_eta_needs_fresh_gps_and_arrival_needs_two_fixes(w):
+    e = lambda: call(w, "s1", "GET", f"/trips/{w.trip}/eta?stop=0").json()  # noqa: E731
+    assert e()["source"] == "schedule" and e()["eta"] is None
+    start(w); send(w, fix(200)); assert e()["quality"] == "STALE" and e()["eta"] is None and not e()["arrived"]
+    send(w, fix(1)); assert e()["quality"] == "LIVE" and e()["arrived"] and e()["eta"]["mid"] < 0.5
+    d = call(w, "s1", "GET", f"/trips/{w.trip}/eta?stop=3").json(); assert 40 < d["eta"]["mid"] < 100 and not d["arrived"]
+
+
+def test_one_fix_is_not_an_arrival(w):
+    start(w); send(w, fix(1)); assert not call(w, "s1", "GET", f"/trips/{w.trip}/eta?stop=0").json()["arrived"]
+
+
+def test_trip_cannot_end_with_people_on_board(w):
+    j = choose(w); choose(w, "s2"); start(w); board(w, j)
+    assert call(w, "driver", "POST", f"/trips/{w.trip}/end").json()["detail"] == "passengers_unresolved"
+    call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="complete"))
+    assert call(w, "driver", "POST", f"/trips/{w.trip}/end").json()["status"] == "ended"
+    assert call(w, "s2", "GET", "/journeys").json()[0]["state"] == "missed"
+    assert send(w, fix()).status_code == 409 and call(w, "s1", "GET", f"/trips/{w.trip}").json()["location"]["lat"] is None
+
+
+def test_sos_sent_is_not_received(w):
+    i = eid()
+    for _ in range(2): r = call(w, "s1", "POST", "/incidents", dict(id=i, kind="sos", trip_id=w.trip))
+    assert r.json()["acknowledged_at"] is None and len(call(w, "admin", "GET", "/incidents").json()) == 1
+    assert call(w, "s2", "GET", "/incidents").json() == []
+    assert call(w, "admin", "POST", f"/admin/incidents/{i}/acknowledge").json()["acknowledged_at"]
+
+
+def test_options_suggest_and_flag_uncalibrated(w):
+    q = lambda m: call(w, "s1", "GET", f"/journeys/options?route_id={w.route}&from_pos=0&to_pos=3&deadline=" + (now() + timedelta(minutes=m)).isoformat().replace("+", "%2B")).json()  # noqa: E731
+    r = q(130); assert r["alarm_leads_min"] == [15, 10, 5] and [o["suggested"] for o in r["options"]] == [True, False] and r["options"][0]["risk"]["calibrated"] is False
+    assert not any(o["suggested"] for o in q(60)["options"])
+
+
+def test_alarm_log_and_consent(w):
+    j = choose(w); b = dict(journey_id=j, kind="pickup", stage=1, scheduled_for=now().isoformat())
+    assert call(w, "s1", "PUT", "/alarms", b).json() == dict(stage=1, delivered=False, answered=False)
+    assert call(w, "s1", "PUT", "/alarms", {**b, "delivered_at": now().isoformat()}).json()["delivered"]
+    assert call(w, "s1", "PUT", "/research/consent", dict(text_version="v1", agree=False)).json() == {"consented": False}
+
+
+def test_websocket_auth_and_snapshot(w):
+    start(w); send(w, fix(1))
+    with w.c.websocket_connect(f"/api/v1/ws/trips/{w.trip}") as ws:
+        ws.send_json({"token": w.h["s1"]["Authorization"][7:]}); assert ws.receive_json()["location"]["quality"] == "LIVE"
+    with w.c.websocket_connect(f"/api/v1/ws/trips/{w.trip}") as ws:
+        ws.send_json({"token": "bad"}); assert ws.receive()["code"] == 4401
