@@ -292,3 +292,12 @@ def test_admin_schedules_without_double_booking(w):
     assert call(w, "admin", "POST", "/admin/trips", b).status_code == 201
     assert call(w, "admin", "POST", "/admin/trips", b).json()["detail"] == "driver_or_bus_already_booked"
     assert call(w, "driver", "POST", "/admin/trips", b).status_code == 403
+
+
+def test_driver_sees_a_cash_claim_before_verifying(w):
+    j = choose(w)
+    start(w)
+    code = call(w, "driver", "GET", f"/trips/{w.trip}/qr").json()["code"]
+    call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="code", code=code))
+    call(w, "s1", "POST", f"/payments/{j}/claim")
+    assert [x["journey_id"] for x in call(w, "driver", "GET", f"/trips/{w.trip}/requests").json()["cash"]] == [j]

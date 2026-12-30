@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import qrcode from 'qrcode-generator';
 import icons from './icons.json';
-import { STOPS, type BusView } from '../demo/engine';
-import { realMap, RealMap } from './RealMap';
+import type { MapData } from '../core/geo';
+import { MapPanel } from './MapPanel';
 
 export type IconName = keyof typeof icons;
 export type Lang = 'bn' | 'en';
@@ -44,47 +44,7 @@ export interface Spec {
   title: string; pattern: Pattern; kicker?: string; head: string; desc?: string; rows?: Row[];
   action?: { label: string; onPress: () => void; danger?: boolean };
   second?: { label: string; onPress: () => void; danger?: boolean; icon?: IconName };
-  pending?: boolean; badge?: { label: string; tone: 'good' | 'warn' | 'bad' }; map?: { buses: BusView[]; me?: number; focus?: string }; qr?: string; bars?: { v: number; label: string }[]; footnote?: string;
-}
-
-const PTS: [number, number, number][] = [[-7, 0.02, 0.96], [0, 0.22, 0.74], [6, 0.42, 0.5], [12, 0.63, 0.58], [20, 0.86, 0.2]];
-const at = (km: number): [number, number] => {
-  const k = Math.max(-7, Math.min(20, km));
-  for (let i = 1; i < PTS.length; i++) { const [a, x, y] = PTS[i - 1]!, [b, u, w] = PTS[i]!; if (k <= b) { const f = (k - a) / (b - a); return [x + f * (u - x), y + f * (w - y)]; } }
-  return [0.86, 0.2];
-};
-const phaseColor = (b: BusView) => (b.quality !== 'LIVE' || b.phase === 'scheduled' || b.phase === 'ended' ? '#5E6E80' : b.phase === 'broken' ? '#B3261E' : b.phase === 'paused' || b.late > 2 ? '#A84300' : b.phase === 'at_stop' ? '#194FC0' : '#0A6B4F');
-
-export function RouteMap({ lang, h, buses, me, focus, note }: { lang: Lang; h: number; buses: BusView[]; me?: number; focus?: string; note: string }) {
-  const t = useTheme();
-  const [w, setW] = useState(376);
-  const land = t.dark ? '#223A35' : '#E9EEE6', park = t.dark ? '#2B4B3C' : '#C7E3C6', road = t.dark ? '#33506B' : '#FFFFFF', water = t.dark ? '#1D4864' : '#A9D8EE';
-  const line = (x1: number, y1: number, x2: number, y2: number, th: number, color: string, key: string) => {
-    const dx = (x2 - x1) * w, dy = (y2 - y1) * h, len = Math.hypot(dx, dy);
-    return <View key={key} style={{ position: 'absolute', left: ((x1 + x2) / 2) * w - len / 2, top: ((y1 + y2) / 2) * h - th / 2, width: len, height: th, borderRadius: th, backgroundColor: color, transform: [{ rotate: `${Math.atan2(dy, dx)}rad` }] }} />;
-  };
-  const shown = focus ? [...buses].sort((a, b) => Number(a.t.id === focus) - Number(b.t.id === focus)) : buses;
-  return (
-    <View accessible accessibilityLabel={note} onLayout={e => setW(e.nativeEvent.layout.width)} style={{ height: h, backgroundColor: land, overflow: 'hidden' }}>
-      {[[0.02, 0.05, 0.2, 0.28], [0.55, 0.7, 0.24, 0.3], [0.3, 0.08, 0.12, 0.2], [0.88, 0.45, 0.14, 0.3]].map(([x, y, a, b], i) => <View key={i} style={{ position: 'absolute', left: x! * w, top: y! * h, width: a! * w, height: b! * h, backgroundColor: park, borderRadius: 8, transform: [{ rotate: '-14deg' }] }} />)}
-      {line(-0.1, 0.42, 1.1, 0.36, h * 0.13, water, 'river')}
-      {[0.1, 0.3, 0.5, 0.7, 0.9].map(x => line(x - 0.08, -0.1, x + 0.08, 1.1, 4, road, `v${x}`))}
-      {[0.15, 0.62, 0.86].map(y => line(-0.05, y + 0.06, 1.05, y - 0.06, 4, road, `h${y}`))}
-      {PTS.slice(1).map((p, i) => line(PTS[i]![1], PTS[i]![2], p[1], p[2], 6, '#194FC0', `r${i}`))}
-      {STOPS.map((st, i) => { const [x, y] = at(st.km); return (
-        <React.Fragment key={st.en}>
-          <View style={{ position: 'absolute', left: x * w - 8, top: y * h - 8, width: 16, height: 16, borderRadius: 8, borderWidth: 4, borderColor: me === i ? '#0A6B4F' : '#194FC0', backgroundColor: '#FFF' }} />
-          <View style={{ position: 'absolute', left: Math.min(Math.max(2, x * w - 65), w - 132), top: y * h + 11, width: 130, alignItems: 'center' }}><Text numberOfLines={1} style={[styles.font, { fontSize: 12.5, fontWeight: '700', color: t.text, backgroundColor: t.dark ? '#0B1B2ECC' : '#FFFFFFD9', paddingHorizontal: 5, borderRadius: 5 }]}>{st[lang]}</Text></View>
-        </React.Fragment>); })}
-      {shown.map(b => { const [x, y] = at(b.km); return (
-        <View key={b.t.id} style={{ position: 'absolute', left: Math.min(Math.max(2, x * w - 25), w - 52), top: Math.max(2, y * h - 41), alignItems: 'center' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: phaseColor(b), borderRadius: 9, paddingHorizontal: 7, height: 28, borderWidth: 2, borderColor: '#FFF' }}>
-            <Icon n="directions_bus" s={14} c="#FFF" /><Text style={[styles.font, { color: '#FFF', fontWeight: '700', fontSize: 14 }]}>{digits(b.t.bus, lang)}</Text>
-          </View>
-        </View>); })}
-      <Text style={[styles.font, { position: 'absolute', left: 8, bottom: 6, fontSize: 11.5, color: t.text, backgroundColor: t.dark ? '#0B1B2ECC' : '#FFFFFFE6', paddingHorizontal: 6, borderRadius: 5 }]}>{note}</Text>
-    </View>
-  );
+  pending?: boolean; badge?: { label: string; tone: 'good' | 'warn' | 'bad' }; map?: MapData; qr?: string; bars?: { v: number; label: string }[]; footnote?: string;
 }
 
 function Qr({ text }: { text: string }) {
@@ -122,8 +82,8 @@ export function Button({ label, onPress, danger, ghost, icon = 'arrow_forward' }
 
 const kick: Record<Pattern, [string, string]> = { hero: ['স্বাগতম', 'WELCOME'], list: ['সারাংশ', 'OVERVIEW'], form: ['বিবরণ', 'DETAILS'], status: ['অবস্থা', 'STATUS'], warn: ['খেয়াল করুন', 'ATTENTION'], map: ['রুট ০৩', 'ROUTE 03'], full: ['রুট ০৩', 'ROUTE 03'], stats: ['সারাংশ', 'OVERVIEW'], toggle: ['পছন্দ', 'PREFERENCES'], alarm: ['সতর্কতা', 'ALERT'], scan: ['QR • ডেমো', 'QR • DEMO'], chat: ['সহকারী', 'ASSISTANT'] };
 
-export function SpecView({ spec, lang, mapNote, children }: { spec: Spec; lang: Lang; mapNote: string; children?: React.ReactNode }) {
-  const t = useTheme(); const p = spec.pattern;
+export function SpecView({ spec, lang, children }: { spec: Spec; lang: Lang; children?: React.ReactNode }) {
+  const t = useTheme(); const p = spec.pattern; const { height } = useWindowDimensions();
   const center = p === 'hero' || p === 'status' || p === 'warn' || p === 'alarm' || p === 'scan';
   const bg = p === 'warn' ? RUST : p === 'alarm' || p === 'hero' ? t.accent : t.deep;
   const ic: IconName = p === 'warn' ? 'warning' : p === 'alarm' ? 'alarm' : p === 'hero' ? 'directions_bus' : p === 'scan' ? 'qr_code_scanner' : spec.pending ? 'schedule' : 'check_circle';
@@ -131,9 +91,9 @@ export function SpecView({ spec, lang, mapNote, children }: { spec: Spec; lang: 
   const tone = spec.badge && { good: ['#C9F2DF', '#07432F'], warn: ['#FFF1CE', '#6B3500'], bad: ['#FFD9D2', '#7A1B0C'] }[spec.badge.tone];
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 18, gap: 14 }} keyboardShouldPersistTaps="handled">
+      {spec.map && <MapPanel data={spec.map} lang={lang} h={Math.round(height * (p === 'full' ? 0.44 : 0.33))} />}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: spec.map ? 14 : 0, paddingBottom: 18, gap: 14 }} keyboardShouldPersistTaps="handled">
         <View style={{ borderRadius: 21, overflow: 'hidden', backgroundColor: bg }}>
-          {spec.map && (realMap ? <RealMap lang={lang} h={p === 'full' ? 400 : 240} buses={spec.map.buses} me={spec.map.me} trafficLabel={lang === 'bn' ? 'ট্রাফিক' : 'Traffic'} text={(x, on) => <T s={14} b c={on ? '#FFF' : '#132B45'}>{x}</T>} /> : <RouteMap lang={lang} h={p === 'full' ? 340 : 210} note={mapNote} {...spec.map} />)}
           <View accessibilityLiveRegion={p === 'alarm' || p === 'warn' ? 'assertive' : 'none'} style={[{ padding: 18 }, center && { alignItems: 'center', paddingVertical: 26 }]}>
             {center && !spec.qr && <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}><Icon n={ic} s={44} c="#FFF" /></View>}
             {spec.qr && <Qr text={spec.qr} />}

@@ -11,6 +11,8 @@ const press = (r: ReactTestRenderer, label: string) => {
   if (!hit.length) throw new Error(`no button "${label}" in: ${text(r)}`);
   ract(() => { hit[hit.length - 1]!.props.onPress(); });
 };
+const enter = (r: ReactTestRenderer, who: string) => { press(r, `${who} ডেমো`); press(r, 'লগইন'); };
+const leave = (r: ReactTestRenderer, tab = 'প্রোফাইল') => { press(r, tab); press(r, 'লগ আউট'); };
 beforeEach(() => { jest.useFakeTimers(); act.reset(); });
 afterEach(() => jest.useRealTimers());
 
@@ -26,7 +28,7 @@ test.each(ids)('%s renders in both languages', id => {
 
 test('one journey across three roles', () => {
   let r!: ReactTestRenderer; ract(() => { r = create(<App />); });
-  press(r, 'শুরু করুন'); press(r, 'শিক্ষার্থী হিসেবে শুরু'); press(r, 'আমার বাস খুঁজুন'); press(r, 'বাস খুঁজুন'); press(r, 'বাস ০২ দেখুন'); press(r, 'এই বাসে যাব'); press(r, 'ঠিক আছে, বাস দেখি');
+  enter(r, 'শিক্ষার্থী'); press(r, 'ডেমো নিয়ন্ত্রণ'); press(r, 'আমার বাস খুঁজুন'); press(r, 'বাস খুঁজুন'); press(r, 'বাস ০২ দেখুন'); press(r, 'এই বাসে যাব'); press(r, 'ঠিক আছে, বাস দেখি');
   press(r, 'পরের ঘটনায় যান'); expect(text(r)).toContain('প্রস্তুতি নিন'); press(r, 'ঠিক আছে');
   press(r, 'পরের ঘটনায় যান'); expect(text(r)).toContain('এখন বের হোন');
   press(r, 'পরের ঘটনায় যান'); expect(text(r)).toContain('বাস কাছেই');
@@ -35,19 +37,31 @@ test('one journey across three roles', () => {
   press(r, 'আবার স্ক্যান'); press(r, 'ঠিক কোড স্ক্যান করুন'); expect(text(r)).toContain('স্বাগতম');
   for (let i = 0; i < 4; i++) press(r, 'পরের ঘটনায় যান');
   expect(text(r)).toContain('পৌঁছে গেছেন'); press(r, 'আমি নেমেছি'); expect(text(r)).toContain('৳২৫'); press(r, 'নগদ দিয়েছি'); expect(text(r)).toContain('যাচাই অপেক্ষমাণ');
-  press(r, 'চালক'); press(r, 'নগদ যাচাই'); press(r, 'নগদ পেয়েছি'); expect(text(r)).toContain('৳২৫');
-  press(r, 'অ্যাডমিন'); press(r, 'যাচাই করা ভাড়া'); expect(text(r)).toContain('যাচাইকৃত');
-  press(r, 'শিক্ষার্থী'); press(r, 'যাত্রা'); press(r, 'বাস ০২ • সম্পন্ন'); expect(text(r)).toContain('ডিজিটাল রসিদ');
+  leave(r); enter(r, 'চালক'); press(r, 'নগদ যাচাই'); press(r, 'নগদ পেয়েছি'); expect(text(r)).toContain('৳২৫');
+  leave(r); enter(r, 'অ্যাডমিন'); press(r, 'যাচাই করা ভাড়া'); expect(text(r)).toContain('যাচাইকৃত');
+  leave(r, 'সেটিংস'); enter(r, 'শিক্ষার্থী'); press(r, 'যাত্রা'); press(r, 'বাস ০২ • সম্পন্ন'); expect(text(r)).toContain('ডিজিটাল রসিদ');
   expect(getState().journey!.pay).toBe('verified');
   ract(() => r.unmount());
 });
 
 test('SOS is not shown as received until the admin acknowledges', () => {
   let r!: ReactTestRenderer; ract(() => { r = create(<App />); });
-  press(r, 'শুরু করুন'); press(r, 'শিক্ষার্থী'); press(r, 'জরুরি সহায়তা'); press(r, 'ডেমো SOS পাঠান'); expect(text(r)).toContain('এখনো কেউ দেখেনি');
-  press(r, 'অ্যাডমিন'); press(r, 'জরুরি'); press(r, 'SOS • বাস ০২'); press(r, 'প্রাপ্তি জানান');
-  press(r, 'শিক্ষার্থী'); press(r, 'জরুরি সহায়তা'); press(r, 'ডেমো SOS পাঠান'); expect(text(r)).toContain('অ্যাডমিন দেখেছেন');
+  enter(r, 'শিক্ষার্থী'); press(r, 'জরুরি সহায়তা'); press(r, 'ডেমো SOS পাঠান'); expect(text(r)).toContain('এখনো কেউ দেখেনি');
+  press(r, 'হোম'); leave(r); enter(r, 'অ্যাডমিন'); press(r, 'জরুরি'); press(r, 'SOS • বাস ০২'); press(r, 'প্রাপ্তি জানান');
+  press(r, 'হোম'); leave(r, 'সেটিংস'); enter(r, 'শিক্ষার্থী'); press(r, 'জরুরি সহায়তা'); press(r, 'ডেমো SOS পাঠান'); expect(text(r)).toContain('অ্যাডমিন দেখেছেন');
   ract(() => r.unmount());
 });
 
 test('live screens are counted, not assumed', () => { const n = ids.filter(isLive).length; console.log(`working demo screens: ${n}; design-only: ${ids.length - n}`); expect(n).toBeGreaterThan(90); });
+
+test('each account opens only its own part, and there is no role switch inside', () => {
+  let r!: ReactTestRenderer; ract(() => { r = create(<App />); });
+  press(r, 'লগইন'); expect(text(r)).toContain('ইমেইল ও পাসওয়ার্ড দিন');
+  const own = { 'শিক্ষার্থী': 'আমার বাস খুঁজুন', 'চালক': 'আজকের দায়িত্ব', 'অ্যাডমিন': 'ফ্লিট' };
+  for (const who of Object.keys(own) as (keyof typeof own)[]) {
+    enter(r, who); const seen = text(r); expect(seen).toContain(own[who]);
+    for (const other of Object.keys(own) as (keyof typeof own)[]) if (other !== who) { expect(seen).not.toContain(own[other]); expect(() => press(r, other)).toThrow(); }
+    leave(r, who === 'অ্যাডমিন' ? 'সেটিংস' : 'প্রোফাইল'); expect(text(r)).toContain('লগইন করুন');
+  }
+  ract(() => r.unmount());
+});

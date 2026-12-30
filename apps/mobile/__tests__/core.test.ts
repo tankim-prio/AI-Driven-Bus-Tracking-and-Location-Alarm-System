@@ -69,3 +69,18 @@ describe('demo journey', () => {
   });
   test('counts never exceed capacity', () => { for (let i = 0; i < 130; i++) { act.advance(1); TRIPS.forEach(t => { const b = busView(t); expect(b.onboard).toBeLessThanOrEqual(t.cap); expect(b.onboard).toBeGreaterThanOrEqual(0); }); } });
 });
+
+test('the app and the server use the same road line', () => {
+  const a = require('../src/demo/route03.json'), b = require('../../../packages/shared/route03.json');
+  expect(a).toEqual(b);
+});
+test('road line: stops fall on their approved distances', () => {
+  const { makeLine, pointAt, slice, metres } = require('../src/core/geo'); const { segments } = require('../src/demo/route03.json');
+  const l = makeLine(segments, [-8.5, 0, 2, 5, 20]);
+  expect(metres(pointAt(l, 5), [90.54667, 23.69046])).toBeLessThan(1);
+  expect(metres(pointAt(l, 99), [90.56879, 23.7853])).toBeLessThan(1);
+  expect(slice(l, 0, 2)[0]).toEqual(pointAt(l, 0));
+});
+test.each([['192.168.0.5:8000', 'http://192.168.0.5:8000'], ['https://bus.example.edu/', 'https://bus.example.edu'], ['bus.example.edu', 'https://bus.example.edu'], ['http://bus.example.edu', null], ['http://192.168.0.5.evil.com', null], ['http://10.0.2.2:8000', 'http://10.0.2.2:8000'], ['', null], ['javascript:alert(1)', null]])('server address %s', (a, b) => {
+  expect(require('../src/core/address').serverAddress(a)).toBe(b);
+});

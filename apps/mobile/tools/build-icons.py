@@ -2,7 +2,7 @@
 from fontTools.ttLib import TTFont
 from fontTools import subset
 import json
-names="home map receipt_long chat person notifications menu arrow_back arrow_forward chevron_right directions_bus warning check_circle schedule alarm qr_code_scanner sos play_arrow pause skip_next gps_off gps_fixed translate dark_mode light_mode send swap_horiz restart_alt settings grid_view groups call close bar_chart verified format_size touch_app".split()
+names="home map receipt_long chat person notifications menu arrow_back arrow_forward chevron_right directions_bus warning check_circle schedule alarm qr_code_scanner sos play_arrow pause skip_next gps_off gps_fixed translate dark_mode light_mode send swap_horiz restart_alt settings grid_view groups call close bar_chart verified format_size touch_app logout traffic my_location lock mail visibility visibility_off add dns badge login route".split()
 f=TTFont('node_modules/material-icons/iconfont/material-icons-round.woff')
 inv={}
 for cp,g in f.getBestCmap().items(): inv.setdefault(g,cp)

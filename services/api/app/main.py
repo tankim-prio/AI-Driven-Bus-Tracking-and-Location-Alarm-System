@@ -255,7 +255,7 @@ def traffic(s: Session, r: Route) -> list[dict]:
 
 @api.get("/routes")
 def routes(u: Anyone, s: DB):
-    return [{"id": r.id, "name": r.name, "direction": r.direction, "line": json.loads(r.line), "traffic": traffic(s, r), "stops": [{"position": x.position, "name_bn": x.name_bn, "name_en": x.name_en, "lat": x.lat, "lon": x.lon, "km": x.km} for x in r.stops]} for r in s.scalars(select(Route).where(Route.institution_id == u.institution_id))]
+    return [{"id": r.id, "name": r.name, "direction": r.direction, "line": json.loads(r.line), "traffic": traffic(s, r), "stops": [{"position": x.position, "name_bn": x.name_bn, "name_en": x.name_en, "lat": x.lat, "lon": x.lon, "km": x.km, "minutes": x.minutes} for x in r.stops]} for r in s.scalars(select(Route).where(Route.institution_id == u.institution_id))]
 
 
 def trip_out(s: Session, t: Trip) -> dict:
@@ -265,7 +265,7 @@ def trip_out(s: Session, t: Trip) -> dict:
 @api.get("/schedules")
 def schedules(u: Anyone, s: DB, hours: Annotated[int, Field(ge=1, le=48)] = 24):
     q = select(Trip).where(Trip.institution_id == u.institution_id, Trip.departs_at.between(now() - timedelta(hours=4), now() + timedelta(hours=hours))).order_by(Trip.departs_at)
-    return [trip_out(s, t) for t in s.scalars(q.where(Trip.driver_id == u.id) if u.role == "driver" else q)]
+    return [{**trip_out(s, t), "location": location(s, t)} for t in s.scalars(q.where(Trip.driver_id == u.id) if u.role == "driver" else q)]
 
 
 class Fix(In):
@@ -523,7 +523,7 @@ def journey_event(journey_id: str, b: Event, u: Anyone, s: DB):
 @api.get("/trips/{trip_id}/requests")
 def requests(trip_id: str, u: Driver, s: DB):
     t = trip_for(s, u, trip_id)
-    rows = s.execute(select(Journey, User.member_id, Payment).join(User, User.id == Journey.student_id).outerjoin(Payment).where(Journey.trip_id == t.id)).all()
+    rows = s.execute(select(Journey, User.member_id, Payment).join(User, User.id == Journey.student_id).outerjoin(Payment, Payment.journey_id == Journey.id).where(Journey.trip_id == t.id)).all()
     mask = lambda m: m[:3] + "••" + m[-2:]  # noqa: E731
     return {"boarding": [{"journey_id": j.id, "student": mask(m)} for j, m, _ in rows if j.state == "pending"], "cash": [{"journey_id": j.id, "student": mask(m), "total": str(p.total)} for j, m, p in rows if p and p.status == "claimed"]}
 

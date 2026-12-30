@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test builds only. Android cannot limit http to private addresses here, so the app itself refuses http anywhere else
+     (core/address.ts and TripLocationService.okAddress). Set this to false before a public release. -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

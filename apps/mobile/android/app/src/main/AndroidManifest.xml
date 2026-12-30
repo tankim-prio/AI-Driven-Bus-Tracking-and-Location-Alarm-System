@@ -5,6 +5,12 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Asked only from a driver, when a trip starts. No background-location permission: the driver starts a visible service. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
       android:name=".MainApplication"
@@ -13,7 +19,7 @@
       android:roundIcon="@mipmap/ic_launcher_round"
       android:allowBackup="false"
       android:theme="@style/AppTheme"
-      android:usesCleartextTraffic="${usesCleartextTraffic}"
+      android:networkSecurityConfig="@xml/network_security"
       android:supportsRtl="true">
       <activity
         android:name=".MainActivity"
@@ -28,6 +34,7 @@
         </intent-filter>
       </activity>
       <meta-data android:name="com.google.android.geo.API_KEY" android:value="${mapsApiKey}" />
+      <service android:name=".TripLocationService" android:exported="false" android:foregroundServiceType="location" />
       <receiver android:name=".AlarmReceiver" android:exported="false" />
       <receiver android:name=".BootReceiver" android:exported="true">
         <intent-filter>

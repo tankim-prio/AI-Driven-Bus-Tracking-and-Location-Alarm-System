@@ -91,6 +91,25 @@ class SmartAlarmModule(private val ctx: ReactApplicationContext) : NativeSmartAl
     }
   }
 
+  override fun startTracking(url: String, token: String, title: String, body: String, promise: Promise) = promise.resolve(TripLocationService.start(ctx, url, token, title, body))
+  override fun stopTracking() = TripLocationService.stop(ctx)
+  override fun trackingStatus(promise: Promise) {
+    val l = TripLocationService.last
+    val out = Arguments.createMap()
+    out.putBoolean("running", TripLocationService.running)
+    out.putInt("queued", TripLocationService.queued)
+    out.putInt("sent", TripLocationService.sent)
+    out.putDouble("lat", l?.latitude ?: 0.0)
+    out.putDouble("lon", l?.longitude ?: 0.0)
+    out.putDouble("accuracy", l?.accuracy?.toDouble() ?: 0.0)
+    out.putDouble("at", l?.time?.toDouble() ?: 0.0)
+    out.putDouble("sentAt", TripLocationService.sentAt.toDouble())
+    out.putString("error", TripLocationService.error)
+    promise.resolve(out)
+  }
+  override fun saveSession(text: String, promise: Promise) = promise.resolve(SessionStore.save(ctx, text))
+  override fun loadSession(promise: Promise) = promise.resolve(SessionStore.load(ctx))
+
   override fun invalidate() { main.post { stopNow() }; super.invalidate() }
 }
 
