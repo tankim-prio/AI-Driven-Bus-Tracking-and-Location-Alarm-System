@@ -66,6 +66,8 @@ class Route(Base):
     institution_id: Mapped[str] = mapped_column(ForeignKey("institutions.id"), index=True)
     name: Mapped[str] = mapped_column(String(120))
     direction: Mapped[str] = mapped_column(String(10), default="outbound")
+    # Road line as JSON [[lat, lon, route km], ...]. Empty means straight lines between stops.
+    line: Mapped[str] = mapped_column(Text, default="[]")
     stops: Mapped[list[RouteStop]] = relationship(order_by="RouteStop.position", cascade="all, delete-orphan")
 
 

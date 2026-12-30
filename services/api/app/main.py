@@ -1,5 +1,5 @@
 from __future__ import annotations
-import asyncio, hashlib, hmac, os, secrets, time
+import asyncio, hashlib, hmac, json, os, secrets, time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
@@ -17,7 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import core
 from .db import (AlarmEvent, AuditLog, AuthSession, Base, BoardingEvent, Complaint, CurrentLocation, FarePolicy, GpsLog, Incident,
-                 Institution, Journey, Payment, ResearchConsent, Route, SessionLocal, Trip, User, engine, now, uid)
+                 Institution, Journey, Payment, ResearchConsent, Route, SessionLocal, Trip, User, Vehicle, engine, now, uid)
 
 ACCESS, REFRESH, QR_SECONDS = timedelta(minutes=30), timedelta(days=30), 60
 ARRIVE_M, OFF_ROUTE_M, MAX_KMH = 80, 300, 130
@@ -237,9 +237,25 @@ def eta(s: Session, t: Trip, pos: int) -> dict:
     return out
 
 
+def traffic(s: Session, r: Route) -> list[dict]:
+    """Speed of our own buses between stops in the last 20 minutes against the timetable. No recent bus means unknown."""
+    rows = s.execute(select(GpsLog.trip_id, GpsLog.km, GpsLog.recorded_at).join(Trip).where(Trip.route_id == r.id, GpsLog.review.is_(False), GpsLog.off_route_m <= OFF_ROUTE_M, GpsLog.recorded_at > now() - timedelta(minutes=20)).order_by(GpsLog.trip_id, GpsLog.recorded_at)).all()
+    out = []
+    for a, b in zip(r.stops, r.stops[1:]):
+        km = hours = 0.0
+        for x, y in zip(rows, rows[1:]):
+            gap = (y.recorded_at - x.recorded_at).total_seconds()
+            if x.trip_id == y.trip_id and a.km <= x.km < b.km and 0 < gap <= 60:
+                km, hours = km + max(0.0, y.km - x.km), hours + gap / 3600
+        usual = (b.km - a.km) / max(1, b.minutes - a.minutes) * 60
+        v = km / hours if hours > 2 / 60 else None
+        out.append({"from": a.position, "kmh": v and round(v, 1), "level": "unknown" if v is None else "free" if v >= 0.8 * usual else "moderate" if v >= 0.5 * usual else "heavy"})
+    return out
+
+
 @api.get("/routes")
 def routes(u: Anyone, s: DB):
-    return [{"id": r.id, "name": r.name, "direction": r.direction, "stops": [{"position": x.position, "name_bn": x.name_bn, "name_en": x.name_en, "lat": x.lat, "lon": x.lon, "km": x.km} for x in r.stops]} for r in s.scalars(select(Route).where(Route.institution_id == u.institution_id))]
+    return [{"id": r.id, "name": r.name, "direction": r.direction, "line": json.loads(r.line), "traffic": traffic(s, r), "stops": [{"position": x.position, "name_bn": x.name_bn, "name_en": x.name_en, "lat": x.lat, "lon": x.lon, "km": x.km} for x in r.stops]} for r in s.scalars(select(Route).where(Route.institution_id == u.institution_id))]
 
 
 def trip_out(s: Session, t: Trip) -> dict:
@@ -250,27 +266,6 @@ def trip_out(s: Session, t: Trip) -> dict:
 def schedules(u: Anyone, s: DB, hours: Annotated[int, Field(ge=1, le=48)] = 24):
     q = select(Trip).where(Trip.institution_id == u.institution_id, Trip.departs_at.between(now() - timedelta(hours=4), now() + timedelta(hours=hours))).order_by(Trip.departs_at)
     return [trip_out(s, t) for t in s.scalars(q.where(Trip.driver_id == u.id) if u.role == "driver" else q)]
-
-
-@api.post("/trips/{trip_id}/{action}")
-def drive(trip_id: str, action: Literal["start", "pause", "resume", "end"], u: Driver, s: DB):
-    t = trip_for(s, u, trip_id, lock=True)
-    src, dst = {"start": ({"scheduled"}, "active"), "pause": ({"active"}, "paused"), "resume": ({"paused"}, "active"), "end": ({"active", "paused"}, "ended")}[action]
-    if t.status == dst:
-        return trip_out(s, t)
-    if t.status not in src:
-        fail(409, f"trip_is_{t.status}")
-    if action == "start" and s.scalar(select(Trip.id).where(Trip.driver_id == u.id, Trip.status.in_(("active", "paused")))):
-        fail(409, "another_trip_is_active")
-    if action == "end":
-        if s.scalar(select(func.count()).select_from(Journey).where(Journey.trip_id == t.id, Journey.state.in_(("confirmed", "temp_exit", "pending")))):
-            fail(409, "passengers_unresolved")
-        for j in s.scalars(select(Journey).where(Journey.trip_id == t.id, Journey.state == "waiting")):
-            j.state = "missed"
-    t.status = dst
-    audit(s, u, f"trip_{action}", t.id)
-    s.commit()
-    return trip_out(s, t)
 
 
 class Fix(In):
@@ -289,13 +284,38 @@ class Fixes(In):
     fixes: list[Fix] = Field(min_length=1, max_length=200)
 
 
+sign = lambda *x: hmac.new(QR_SECRET.encode(), "|".join(map(str, x)).encode(), hashlib.sha256).hexdigest()  # noqa: E731
+
+
+@api.post("/trips/{trip_id}/upload-token")
+def upload_token(trip_id: str, u: Driver, s: DB):
+    """Lets the phone's location service send points for this trip only, without holding the driver's sign-in."""
+    t = trip_for(s, u, trip_id)
+    if t.status not in ("active", "paused"):
+        fail(409, f"trip_is_{t.status}")
+    exp = int(time.time()) + 12 * 3600
+    return {"token": f"{exp}.{sign('upload', t.id, u.id, exp)}"}
+
+
+def uploader(trip_id: str, s: DB, authorization: Annotated[str, Header()] = "", x_trip_token: Annotated[str, Header()] = "") -> User:
+    if x_trip_token:
+        exp, _, sig = x_trip_token.partition(".")
+        t = s.get(Trip, trip_id)
+        d = t and s.get(User, t.driver_id)
+        if d and d.status == "active" and exp.isdigit() and int(exp) > time.time() and hmac.compare_digest(sig, sign("upload", t.id, d.id, exp)):
+            return d
+        fail(401, "not_signed_in")
+    u = auth(s, authorization).user
+    return u if u.role == "driver" else fail(403, "wrong_role")
+
+
 @api.post("/trips/{trip_id}/positions/batch")
-def positions(trip_id: str, b: Fixes, u: Driver, s: DB):
+def positions(trip_id: str, b: Fixes, u: Annotated[User, Depends(uploader)], s: DB):
     """Accepts queued points after an outage. Repeats are ignored and an older point never replaces a newer one."""
     t = trip_for(s, u, trip_id, lock=True)
     if t.status not in ("active", "paused"):
         fail(409, f"trip_is_{t.status}")
-    line = [(x.lat, x.lon, x.km) for x in t.route.stops]
+    line = [tuple(x) for x in json.loads(t.route.line)] or [(x.lat, x.lon, x.km) for x in t.route.stops]
     cur = s.get(CurrentLocation, t.id)
     known = set(s.scalars(select(GpsLog.event_id).where(GpsLog.event_id.in_([f.event_id for f in b.fixes]))))
     res = {"accepted": 0, "duplicate": 0, "rejected": 0, "review": 0}
@@ -323,6 +343,27 @@ def positions(trip_id: str, b: Fixes, u: Driver, s: DB):
             cur.event_id, cur.recorded_at = f.event_id, f.recorded_at
     s.commit()
     return res
+
+
+@api.post("/trips/{trip_id}/{action}")
+def drive(trip_id: str, action: Literal["start", "pause", "resume", "end"], u: Driver, s: DB):
+    t = trip_for(s, u, trip_id, lock=True)
+    src, dst = {"start": ({"scheduled"}, "active"), "pause": ({"active"}, "paused"), "resume": ({"paused"}, "active"), "end": ({"active", "paused"}, "ended")}[action]
+    if t.status == dst:
+        return trip_out(s, t)
+    if t.status not in src:
+        fail(409, f"trip_is_{t.status}")
+    if action == "start" and s.scalar(select(Trip.id).where(Trip.driver_id == u.id, Trip.status.in_(("active", "paused")))):
+        fail(409, "another_trip_is_active")
+    if action == "end":
+        if s.scalar(select(func.count()).select_from(Journey).where(Journey.trip_id == t.id, Journey.state.in_(("confirmed", "temp_exit", "pending")))):
+            fail(409, "passengers_unresolved")
+        for j in s.scalars(select(Journey).where(Journey.trip_id == t.id, Journey.state == "waiting")):
+            j.state = "missed"
+    t.status = dst
+    audit(s, u, f"trip_{action}", t.id)
+    s.commit()
+    return trip_out(s, t)
 
 
 @api.get("/trips/{trip_id}")
@@ -407,19 +448,26 @@ def qr_sign(trip_id: str, exp: int) -> str:
     return hmac.new(QR_SECRET.encode(), f"{trip_id}|{exp}".encode(), hashlib.sha256).hexdigest()[:32]
 
 
+def board_code(trip_id: str, slot: int) -> str:
+    """Six digits shown on the driver's phone, for riders whose camera cannot scan. Changes every minute."""
+    return f"{int(sign('code', trip_id, slot), 16) % 1_000_000:06d}"
+
+
 @api.get("/trips/{trip_id}/qr")
 def qr(trip_id: str, u: Driver, s: DB):
     t = trip_for(s, u, trip_id)
     if t.status not in ("active", "paused"):
         fail(409, f"trip_is_{t.status}")
     exp = int(time.time()) + QR_SECONDS
-    return {"payload": f"BTLAS1|{t.id}|{exp}|{qr_sign(t.id, exp)}", "expires_in": QR_SECONDS}
+    slot = int(time.time() // QR_SECONDS)
+    return {"payload": f"BTLAS1|{t.id}|{exp}|{qr_sign(t.id, exp)}", "expires_in": QR_SECONDS, "code": board_code(t.id, slot), "code_expires_in": QR_SECONDS - int(time.time() % QR_SECONDS)}
 
 
 class Event(In):
     event_id: str = Field(min_length=8, max_length=64)
-    kind: Literal["qr", "manual_request", "manual_approve", "manual_reject", "temp_exit", "complete", "cancel"]
+    kind: Literal["qr", "code", "manual_request", "manual_approve", "manual_reject", "temp_exit", "complete", "cancel"]
     qr: str | None = None
+    code: str | None = None
 
 
 def set_fare(s: Session, u: User, j: Journey):
@@ -447,6 +495,12 @@ def journey_event(journey_id: str, b: Event, u: Anyone, s: DB):
             fail(409, "wrong_bus")
         if int(part[2]) < time.time():
             fail(410, "qr_expired")
+        kind = "qr_ok"
+    if kind == "code":
+        throttle(f"code:{u.id}", 6)
+        slot = int(time.time() // QR_SECONDS)
+        if not any(hmac.compare_digest(b.code or "", board_code(j.trip_id, n)) for n in (slot, slot - 1)):
+            fail(422, "code_invalid")
         kind = "qr_ok"
     if kind in ("qr_ok", "manual_approve") and j.trip.status not in ("active", "paused"):
         fail(409, f"trip_is_{j.trip.status}")
@@ -626,6 +680,56 @@ def set_status(user_id: str, b: StatusIn, u: Admin, s: DB):
     audit(s, u, f"user_{b.status}", x.id, b.reason)
     s.commit()
     return {"id": x.id, "status": x.status}
+
+
+class DriverIn(In):
+    name: str = Field(min_length=2, max_length=120)
+    member_id: str = Field(min_length=2, max_length=40)
+    email: str = Field(max_length=200, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=10, max_length=128)
+
+
+@api.post("/admin/drivers", status_code=201)
+def add_driver(b: DriverIn, u: Admin, s: DB):
+    x = User(institution_id=u.institution_id, role="driver", status="active", email=b.email.lower(), member_id=b.member_id, name=b.name, password=ph.hash(b.password))
+    s.add(x)
+    audit(s, u, "driver_added", b.member_id)
+    try:
+        s.commit()
+    except IntegrityError:
+        fail(409, "already_registered")
+    return {"id": x.id}
+
+
+@api.get("/admin/setup")
+def setup(u: Admin, s: DB):
+    mine = lambda m: select(m).where(m.institution_id == u.institution_id)  # noqa: E731
+    return {"routes": [{"id": r.id, "name": r.name} for r in s.scalars(mine(Route))], "vehicles": [{"id": v.id, "number": v.number, "capacity": v.capacity} for v in s.scalars(mine(Vehicle))], "drivers": [{"id": d.id, "name": d.name, "member_id": d.member_id} for d in s.scalars(mine(User).where(User.role == "driver", User.status == "active"))]}
+
+
+class TripIn(In):
+    route_id: str
+    vehicle_id: str
+    driver_id: str
+    departs_at: AwareDatetime
+
+
+@api.post("/admin/trips", status_code=201)
+def add_trip(b: TripIn, u: Admin, s: DB):
+    r, v, d = (s.get(m, i) for m, i in ((Route, b.route_id), (Vehicle, b.vehicle_id), (User, b.driver_id)))
+    if not all(x and x.institution_id == u.institution_id for x in (r, v, d)) or d.role != "driver" or d.status != "active":
+        fail(404, "route_vehicle_or_driver_not_found")
+    if b.departs_at < now() - timedelta(minutes=5):
+        fail(422, "time_is_past")
+    length = timedelta(minutes=r.stops[-1].minutes)
+    if s.scalar(select(Trip.id).where(Trip.status.in_(("scheduled", "active", "paused")), Trip.departs_at.between(b.departs_at - length, b.departs_at + length), (Trip.vehicle_id == v.id) | (Trip.driver_id == d.id)).limit(1)):
+        fail(409, "driver_or_bus_already_booked")
+    t = Trip(institution_id=u.institution_id, route_id=r.id, vehicle_id=v.id, driver_id=d.id, departs_at=b.departs_at)
+    s.add(t)
+    s.flush()
+    audit(s, u, "trip_added", t.id)
+    s.commit()
+    return trip_out(s, t)
 
 
 class PolicyIn(In):

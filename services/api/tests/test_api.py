@@ -208,7 +208,7 @@ def test_eta_needs_fresh_gps_and_arrival_needs_two_fixes(w):
     assert e()["source"] == "schedule" and e()["eta"] is None
     start(w); send(w, fix(200)); assert e()["quality"] == "STALE" and e()["eta"] is None and not e()["arrived"]
     send(w, fix(1)); assert e()["quality"] == "LIVE" and e()["arrived"] and e()["eta"]["mid"] < 0.5
-    d = call(w, "s1", "GET", f"/trips/{w.trip}/eta?stop=3").json(); assert 40 < d["eta"]["mid"] < 100 and not d["arrived"]
+    d = call(w, "s1", "GET", f"/trips/{w.trip}/eta?stop=3").json(); assert 60 < d["eta"]["mid"] < 80 and not d["arrived"]
 
 
 def test_one_fix_is_not_an_arrival(w):
@@ -251,3 +251,44 @@ def test_websocket_auth_and_snapshot(w):
         ws.send_json({"token": w.h["s1"]["Authorization"][7:]}); assert ws.receive_json()["location"]["quality"] == "LIVE"
     with w.c.websocket_connect(f"/api/v1/ws/trips/{w.trip}") as ws:
         ws.send_json({"token": "bad"}); assert ws.receive()["code"] == 4401
+
+
+def test_upload_token_is_limited_to_one_trip(w):
+    p = f"/api/v1/trips/{w.trip}"
+    assert call(w, "driver", "POST", f"/trips/{w.trip}/upload-token").status_code == 409
+    start(w); k = call(w, "driver", "POST", f"/trips/{w.trip}/upload-token").json()["token"]
+    ok = lambda url, tok: w.c.post(url + "/positions/batch", json=dict(fixes=[fix(1)]), headers={"X-Trip-Token": tok}).status_code  # noqa: E731
+    assert ok(p, k) == 200 and ok(f"/api/v1/trips/{w.trip2}", k) == 401 and ok(p, k[:-1] + "x") == 401
+    assert w.c.get("/api/v1/users/me", headers={"X-Trip-Token": k}).status_code == 401
+    call(w, "driver", "POST", f"/trips/{w.trip}/end"); assert ok(p, k) == 409
+
+
+def test_six_digit_code(w):
+    j = choose(w); start(w)
+    ev = lambda c: call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="code", code=c))  # noqa: E731
+    good = call(w, "driver", "GET", f"/trips/{w.trip}/qr").json()["code"]
+    assert ev("12").status_code == 422 and ev(good).json()["state"] == "confirmed" and occ(w)["onboard"] == 1
+    assert [ev("000").status_code for _ in range(5)][-1] == 429
+
+
+def test_position_follows_the_road_not_a_straight_line(w):
+    start(w); send(w, fix(1, lat=23.7360, lon=90.5686))
+    loc = call(w, "s1", "GET", f"/trips/{w.trip}").json()["location"]
+    r = call(w, "s1", "GET", "/routes").json()[0]
+    assert len(r["line"]) > 50 and 5 < loc["km"] < 20 and {x["level"] for x in r["traffic"]} == {"unknown"}
+
+
+def test_traffic_from_our_own_buses(w):
+    start(w); L = [x for x in call(w, "s1", "GET", "/routes").json()[0]["line"] if x[2] < 2]
+    a, b = L[0], L[-1]
+    pts = [fix(400 - 20 * i, lat=a[0] + (b[0] - a[0]) * i / 200, lon=a[1] + (b[1] - a[1]) * i / 200) for i in range(20)]
+    send(w, *pts); assert call(w, "s1", "GET", "/routes").json()[0]["traffic"][0]["level"] == "heavy"
+
+
+def test_admin_schedules_without_double_booking(w):
+    o = call(w, "admin", "GET", "/admin/setup").json()
+    assert call(w, "admin", "POST", "/admin/drivers", dict(name="Karim", member_id="D-18", email="k@example.edu", password=PW)).status_code == 201
+    b = dict(route_id=o["routes"][0]["id"], vehicle_id=o["vehicles"][0]["id"], driver_id=o["drivers"][0]["id"], departs_at=(now() + timedelta(hours=6)).isoformat())
+    assert call(w, "admin", "POST", "/admin/trips", b).status_code == 201
+    assert call(w, "admin", "POST", "/admin/trips", b).json()["detail"] == "driver_or_bus_already_booked"
+    assert call(w, "driver", "POST", "/admin/trips", b).status_code == 403
