@@ -3,7 +3,7 @@
 |---|---|
 | TypeScript | clean |
 | App unit and screen tests | 271 passed |
-| Backend on SQLite and on PostgreSQL 16 | 61 passed on SQLite; PostgreSQL last run with 53 tests, before the newest changes |
+| Backend on SQLite and on PostgreSQL 16 | 61 passed on each |
 | AI pipeline tests | 3 passed |
 | Production JavaScript bundle and native interface generation | succeeded |
 | Browser click-through at 390 x 844 | completed |
