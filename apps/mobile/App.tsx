@@ -10,6 +10,7 @@ import { alarm, type AlarmStatus } from './src/native/alarm';
 import { admin } from './src/screens/admin';
 import type { Ctx, Ui } from './src/screens/ctx';
 import { phone } from './src/native/phone';
+import { settings as common } from './src/screens/settings';
 import { driver } from './src/screens/driver';
 import { Login } from './src/ui/Login';
 import { answer, live } from './src/screens/student';
@@ -27,12 +28,6 @@ const NAV: Record<Role, [string, IconName, string, string][]> = {
 };
 const CHAT = ['S49', 'D20', 'A38'];
 
-const common: Record<string, (c: Ctx) => Spec> = {
-  C02: c => ({ title: c.t('ভাষা', 'Language'), pattern: 'list', head: c.t('ভাষা বাছুন', 'Choose a language'), rows: [{ label: c.t('ভাষা', 'Language'), pick: { value: c.lang, set: v => c.setUi({ lang: v as Ui['lang'] }), options: [{ v: 'bn', label: 'বাংলা' }, { v: 'en', label: 'English' }] } }], action: { label: c.t('ঠিক আছে', 'Done'), onPress: c.back } }),
-  C15: c => { const [bn, en, mail] = { student: ['তানভীর', 'Tanvir', 'student@demo'], driver: ['করিম', 'Karim', 'driver@demo'], admin: ['অফিস', 'Office', 'admin@demo'] }[c.role ?? 'student'] as [string, string, string]; return { title: c.t('প্রোফাইল', 'Profile'), pattern: 'list', kicker: c.t('ডেমো অ্যাকাউন্ট', 'DEMO ACCOUNT'), head: c.t(bn, en), desc: mail, rows: [{ label: c.t('ভাষা', 'Language'), onPress: () => c.go('C02') }, { label: c.t('পড়ার সুবিধা', 'Reading'), onPress: () => c.go('C17') }, { label: c.t('অনুমতি', 'Permissions'), onPress: () => c.go('C19') }, { label: c.t('গোপনীয়তা', 'Privacy'), onPress: () => c.go('C23') }, { label: c.t('সহায়তা', 'Help'), onPress: () => c.go('C26') }], action: { label: c.t('লগ আউট', 'Log out'), danger: true, onPress: c.signOut } }; },
-  C27: c => ({ title: c.t('লগ আউট', 'Log out'), pattern: 'warn', head: c.t('লগ আউট করবেন?', 'Log out?'), rows: [{ label: c.t('বাতিল', 'Cancel'), onPress: c.back }], action: { label: c.t('লগ আউট', 'Log out'), danger: true, onPress: c.signOut } }),
-  C17: c => ({ title: c.t('পড়ার সুবিধা', 'Reading'), pattern: 'toggle', head: c.t('নিজের মতো করুন', 'Make it comfortable'), rows: [{ label: c.t('ডার্ক মোড', 'Dark mode'), toggle: { on: c.ui.dark, set: v => c.setUi({ dark: v }) } }, { label: c.t('বড় লেখা', 'Large text'), toggle: { on: c.ui.large, set: v => c.setUi({ large: v }) } }], action: { label: c.t('ঠিক আছে', 'Done'), onPress: c.back } }),
-};
 const SIGN_IN = ['C01', 'C03', 'C04', 'C12'];
 export const isLive = (id: string) => !!(LIVE[id] ?? common[id]) || CHAT.includes(id) || SIGN_IN.includes(id);
 

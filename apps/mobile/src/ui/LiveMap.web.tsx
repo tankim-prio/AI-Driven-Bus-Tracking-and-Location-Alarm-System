@@ -22,7 +22,7 @@ export function LiveMap({ data, traffic, focusKey, mode, fail, stopView, busView
     let off = false;
     loadStyle().then(style => {
       if (off) return;
-      const m: any = new maplibre.Map({ container: box.current, style: style as any, bounds: boundsOf(data), fitBoundsOptions: { padding: PAD }, attributionControl: { compact: true } });
+      const m: any = new maplibre.Map({ container: box.current, style: style as any, bounds: boundsOf(data), fitBoundsOptions: { padding: PAD }, attributionControl: false });
       map.current = m;
       m.on('load', () => {
         if (data.lead) { m.addSource('lead', { type: 'geojson', data: line(data.lead) }); m.addLayer({ id: 'lead', type: 'line', source: 'lead', paint: { 'line-color': '#6B7C93', 'line-width': 4, 'line-dasharray': [1, 1.5] } }); }

@@ -11,6 +11,7 @@ export interface Journey { id: string; trip_id: string; from_pos: number; to_pos
 export interface Fare { journey_id: string; km: string; base: string; discount: string; total: string; status: 'unpaid' | 'claimed' | 'verified' | 'disputed'; policy_version: number }
 export interface Option { trip: Omit<Trip, 'location'>; boards_at: string; arrives_at: string; source: 'gps' | 'schedule'; risk: Risk; suggested: boolean }
 export interface Incident { id: string; kind: 'sos' | 'breakdown' | 'route'; trip_id: string | null; note: string; created_at: string; acknowledged_at: string | null; resolved_at: string | null }
+export interface Complaint { id: string; category: string; text: string; reply: string | null; created_at: string; from: string }
 export interface Requests { boarding: { journey_id: string; student: string }[]; cash: { journey_id: string; student: string; total: string }[] }
 export interface Setup { routes: { id: string; name: string }[]; vehicles: { id: string; number: string; capacity: number }[]; drivers: { id: string; name: string; member_id: string }[] }
 export interface Person { id: string; name: string; member_id: string; role: Role; status: string }
@@ -42,7 +43,7 @@ export class Api {
   private renewing: Promise<void> | null = null;
   constructor(public session: Session, private changed: (s: Session) => void, private ended: () => void) {}
   get root() { return `${this.session.base}/api/v1`; }
-  async call<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
+  async call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
     const used = this.session.access;
     try { return (await send(this.root + path, method, body, used)) as T; } catch (e) {
       if (!(e instanceof ApiError) || e.http !== 401) throw e;
@@ -81,6 +82,7 @@ const M: Record<string, [string, string]> = {
   already_travelling: ['আপনি এখন একটি বাসে আছেন।', 'You are already on a bus.'],
   trip_not_available: ['এই ট্রিপে এখন ওঠা যাবে না।', 'This trip is not available.'],
   driver_or_bus_already_booked: ['ওই সময়ে চালক বা বাস ব্যস্ত।', 'The driver or bus is busy at that time.'],
+  wrong_password: ['এখনকার পাসওয়ার্ড ভুল।', 'The current password is wrong.'],
   time_is_past: ['সময় পার হয়ে গেছে।', 'That time has passed.'],
 };
 export const message = (e: unknown, lang: 'bn' | 'en') => { const k = e instanceof ApiError ? e.code : ''; return M[k]?.[lang === 'bn' ? 0 : 1] ?? (lang === 'bn' ? `কাজটি হয়নি (${k || 'app'})।` : `That did not work (${k || 'app'}).`); };

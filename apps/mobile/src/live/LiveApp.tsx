@@ -5,9 +5,9 @@ import { slice, type LinePoint, type MapData, type P } from '../core/geo';
 import { alarm } from '../native/alarm';
 import { phone, type Tracking } from '../native/phone';
 import { digits, Icon, SpecView, T, useTheme, type IconName, type Lang, type Row, type Spec } from '../ui/kit';
-import { Api, ApiError, eventId, message, type Fare, type Incident, type Journey, type Option, type Person, type Requests, type RouteInfo, type Session, type Setup, type Trip, type TripEta } from './api';
+import { Api, ApiError, eventId, message, type Complaint, type Fare, type Incident, type Journey, type Option, type Person, type Requests, type RouteInfo, type Session, type Setup, type Trip, type TripEta } from './api';
 
-interface L { api: Api; lang: Lang; t: (bn: string, en: string) => string; n: (x: string | number) => string; say: (m: string) => void; run: (f: () => Promise<unknown>, done?: string) => void; tab: string; go: (tab: string) => void; me: Session; profile: Spec }
+interface L { api: Api; lang: Lang; t: (bn: string, en: string) => string; n: (x: string | number) => string; say: (m: string) => void; run: (f: () => Promise<unknown>, done?: string) => void; tab: string; go: (tab: string) => void; me: Session; signOut: () => void; leave: () => void; dark: boolean; setUi: (p: { lang?: Lang; dark?: boolean }) => void }
 
 /** Repeats a request. The last good answer is kept, together with its age, so the screen can say that it is old. */
 function usePoll<V>(f: () => Promise<V>, ms: number, key = '') {
@@ -80,7 +80,7 @@ function Student({ l }: { l: L }) {
   }, [e]);
 
   const act = (kind: string, extra: object = {}, done = '') => l.run(async () => { await api.post(`/journeys/${j!.id}/events`, { event_id: eventId(), kind, ...extra }); setPin(''); await mine.load(); if (kind === 'complete') { setOpen(j!.id); l.go('trips'); } }, done);
-  if (l.tab === 'me') return <SpecView spec={l.profile} lang={l.lang} />;
+  if (l.tab === 'me') return <Profile l={l} />;
   if (l.tab === 'help') return <Help l={l} trip={j?.trip_id} />;
   if (l.tab === 'trips') return open ? <Receipt l={l} id={open} back={() => setOpen('')} /> : <SpecView lang={l.lang} spec={{ title: '', pattern: 'list', head: t('আমার যাত্রা', 'My journeys'), desc: mine.data?.length ? undefined : t('এখনো কোনো যাত্রা নেই।', 'No journeys yet.'), rows: (mine.data ?? []).map(x => ({ label: `${stop(l, r, x.from_pos)} → ${stop(l, r, x.to_pos)}`, value: ({ completed: t('সম্পন্ন', 'Completed'), missed: t('মিস', 'Missed'), cancelled: t('বাতিল', 'Cancelled') } as Record<string, string>)[x.state] ?? t('চলছে', 'Active'), ...(x.boarded_at ? { onPress: () => setOpen(x.id) } : {}) })) }} />;
   if (!r || !trips.data) return <SpecView spec={routes.failed || trips.failed ? { title: '', pattern: 'warn', head: t('সার্ভার পাওয়া যাচ্ছে না', 'Cannot reach the server'), desc: t('নেট ও সার্ভার দেখুন।', 'Check the network and the server.') } : wait(l)} lang={l.lang} />;
@@ -130,7 +130,7 @@ function Driver({ l }: { l: L }) {
     if (x !== 'ok') l.say(x === 'location_off' ? t('ফোনের Location চালু করুন, তারপর "GPS চালু করুন" চাপুন।', 'Turn on Location on the phone, then tap Turn on GPS.') : t('GPS চালু হয়নি। আবার চেষ্টা করুন।', 'GPS did not start. Try again.'));
   };
   const drive = (id: string, a: string) => l.run(async () => { await api.post(`/trips/${id}/${a}`); if (a === 'end') { phone.stopTracking(); setSure(false); } if (a === 'start') await track(id); await trips.load(); });
-  if (l.tab === 'me') return <SpecView spec={l.profile} lang={l.lang} />;
+  if (l.tab === 'me') return <Profile l={l} />;
   if (l.tab === 'help') return <Help l={l} trip={now?.id} />;
   const r = routes.data?.find(x => x.id === (now ?? trips.data?.[0])?.route_id) ?? routes.data?.[0];
   if (!trips.data || !r) return <SpecView spec={trips.failed ? { title: '', pattern: 'warn', head: t('সার্ভার পাওয়া যাচ্ছে না', 'Cannot reach the server'), desc: t('GPS চালু থাকলে পয়েন্ট ফোনে জমছে, নেট এলে যাবে।', 'If GPS is on, points are saved on the phone and sent later.') } : wait(l)} lang={l.lang} />;
@@ -158,7 +158,7 @@ function Admin({ l }: { l: L }) {
   const routes = usePoll(() => api.get<RouteInfo[]>('/routes'), 20000), trips = usePoll(() => api.get<Trip[]>('/schedules'), 5000), alerts = usePoll(() => api.get<Incident[]>('/incidents'), 5000), people = usePoll(() => api.get<Person[]>('/admin/users'), 15000), setup = usePoll(() => api.get<Setup>('/admin/setup'), 30000);
   const [f, setF] = useState<Record<string, string>>({}), v = (k: string, d = '') => f[k] ?? d, set = (k: string) => (x: string) => setF(p => ({ ...p, [k]: x }));
   const r = routes.data?.[0], s = setup.data;
-  if (l.tab === 'me') return <SpecView spec={l.profile} lang={l.lang} />;
+  if (l.tab === 'me') return <Profile l={l} />;
   if (!trips.data || !r) return <SpecView spec={trips.failed ? { title: '', pattern: 'warn', head: t('সার্ভার পাওয়া যাচ্ছে না', 'Cannot reach the server') } : wait(l)} lang={l.lang} />;
   const bus = (id: string | null) => { const x = trips.data!.find(k => k.id === id); return x ? `${t('বাস', 'Bus')} ${n(x.bus)}` : ''; };
   if (l.tab === 'alerts') { const list = alerts.data ?? [], kind = { sos: 'SOS', breakdown: t('বাস বিকল', 'Breakdown'), route: t('রাস্তা বন্ধ', 'Road blocked') }; const open = list.filter(i => !i.resolved_at); return <SpecView lang={l.lang} spec={{ title: '', pattern: open.length ? 'warn' : 'status', head: open.length ? t(`${n(open.length)}টি জরুরি বার্তা`, `${open.length} open ${open.length === 1 ? 'alert' : 'alerts'}`) : t('সব শান্ত', 'All quiet'), rows: list.slice(0, 20).map(i => ({ label: `${kind[i.kind]} ${bus(i.trip_id)} • ${n(clock(i.created_at))}`, danger: !i.acknowledged_at, value: i.resolved_at ? t('সমাধান', 'Resolved') : i.acknowledged_at ? t('সমাধান করুন', 'Resolve') : t('দেখেছি', 'Acknowledge'), ...(i.resolved_at ? {} : { onPress: () => l.run(async () => { await api.post(`/admin/incidents/${i.id}/${i.acknowledged_at ? 'resolve' : 'acknowledge'}`); await alerts.load(); }) }) })) }} />; }
@@ -170,6 +170,26 @@ function Admin({ l }: { l: L }) {
   }
   const on = trips.data.filter(running), open = (alerts.data ?? []).filter(i => !i.resolved_at).length;
   return <SpecView lang={l.lang} spec={{ title: '', pattern: 'full', map: liveMap(l, r, trips.data, trips.failed), ...(trips.failed ? { badge: { label: t('সংযোগ নেই', 'Offline'), tone: 'bad' as const } } : {}), kicker: r.name, head: t(`${n(on.length)}টি বাস চলছে`, `${on.length} ${on.length === 1 ? 'bus' : 'buses'} running`), desc: t(`যাচাই করা যাত্রী ${n(on.reduce((a, x) => a + x.occupancy.onboard, 0))} • অপেক্ষায় ${n(on.reduce((a, x) => a + x.occupancy.waiting.reduce((p, q) => p + q, 0), 0))}`, `${on.reduce((a, x) => a + x.occupancy.onboard, 0)} verified riders • ${on.reduce((a, x) => a + x.occupancy.waiting.reduce((p, q) => p + q, 0), 0)} waiting`), rows: [{ label: t('জরুরি বার্তা', 'Alerts'), value: n(open), danger: open > 0, onPress: () => l.go('alerts') }, ...on.map(x => ({ icon: 'directions_bus' as IconName, label: `${t('বাস', 'Bus')} ${n(x.bus)}`, value: signal(l, x, trips.failed)?.label ?? '' }))] }} />;
+}
+
+// ---- account ---------------------------------------------------------------------
+function Profile({ l }: { l: L }) {
+  const { api, t, me } = l, [page, setPage] = useState<'main' | 'password' | 'write' | 'delete'>('main'), [f, setF] = useState<Record<string, string>>({}), [answer, setAnswer] = useState('');
+  const list = usePoll(() => api.get<Complaint[]>('/complaints'), 15000);
+  const v = (k: string) => f[k] ?? '', set = (k: string) => (x: string) => setF(p => ({ ...p, [k]: x })), open = (p: typeof page) => { setF({}); setPage(p); };
+  const back = { label: t('ফিরুন', 'Back'), icon: 'arrow_back' as IconName, onPress: () => open('main') };
+  if (page === 'password') return <SpecView lang={l.lang} spec={{ title: '', pattern: 'form', head: t('পাসওয়ার্ড বদলান', 'Change password'), desc: t('অন্য সব ফোন থেকে লগ আউট হবে।', 'Every other device will be signed out.'), rows: [{ label: t('এখনকার', 'Current'), input: { value: v('a'), set: set('a'), secret: true } }, { label: t('নতুন (১০+)', 'New (10+)'), input: { value: v('b'), set: set('b'), secret: true } }, { label: t('আবার লিখুন', 'Repeat'), input: { value: v('c'), set: set('c'), secret: true } }], second: back, action: { label: t('সংরক্ষণ', 'Save'), onPress: () => { if (v('b').length < 10) return l.say(t('কমপক্ষে ১০ অক্ষর দিন।', 'Use at least 10 characters.')); if (v('b') !== v('c')) return l.say(t('দুইবার একই পাসওয়ার্ড লিখুন।', 'The two passwords differ.')); l.run(async () => { await api.post('/auth/password', { current: v('a'), new: v('b') }); open('main'); }, t('পাসওয়ার্ড বদলেছে।', 'Password changed.')); } } }} />;
+  if (page === 'write') return <SpecView lang={l.lang} spec={{ title: '', pattern: 'form', head: t('সমস্যা জানান', 'Report a problem'), desc: t('পাসওয়ার্ড বা কোড লিখবেন না।', 'Do not write passwords or codes.'), rows: [{ label: t('বিষয়', 'Topic'), pick: { value: v('k') || 'bus', set: set('k'), options: [{ v: 'bus', label: t('বাস', 'Bus') }, { v: 'fare', label: t('ভাড়া', 'Fare') }, { v: 'alarm', label: t('অ্যালার্ম', 'Alarm') }, { v: 'account', label: t('অ্যাকাউন্ট', 'Account') }] } }, { label: t('বর্ণনা', 'Details'), input: { value: v('d'), set: set('d') } }], second: back, action: { label: t('জমা দিন', 'Submit'), onPress: () => (v('d').trim().length < 3 ? l.say(t('একটু লিখুন, কী হয়েছে।', 'Please write what happened.')) : l.run(async () => { await api.post('/complaints', { category: v('k') || 'bus', text: v('d').trim() }); await list.load(); open('main'); }, t('জমা হয়েছে।', 'Submitted.'))) } }} />;
+  if (page === 'delete') return <SpecView lang={l.lang} spec={{ title: '', pattern: 'warn', head: t('অ্যাকাউন্ট মুছবেন?', 'Delete the account?'), desc: t('সব ফোনে লগইন বন্ধ হবে। অফিস অনুরোধটি দেখে তথ্য মুছবে।', 'You will be signed out everywhere. The office then removes your data.'), second: back, action: { label: t('অনুরোধ পাঠান', 'Send request'), danger: true, onPress: () => l.run(async () => { await api.call('DELETE', '/users/me'); phone.clearAlarms(); l.signOut(); }) } }} />;
+  const admin = me.role === 'admin', role = { student: t('শিক্ষার্থী', 'Student'), driver: t('চালক', 'Driver'), admin: t('অ্যাডমিন', 'Admin') }[me.role], waiting = (list.data ?? []).filter(x => !x.reply);
+  return <SpecView lang={l.lang} spec={{
+    title: '', pattern: 'list', kicker: role, head: me.name, desc: me.memberId,
+    rows: [{ label: t('ভাষা', 'Language'), pick: { value: l.lang, set: x => l.setUi({ lang: x as Lang }), options: [{ v: 'bn', label: 'বাংলা' }, { v: 'en', label: 'English' }] } }, { label: t('ডার্ক মোড', 'Dark mode'), toggle: { on: l.dark, set: x => l.setUi({ dark: x }) } }, { label: t('অ্যালার্মের অনুমতি', 'Alarm permission'), onPress: () => alarm.openSettings('notifications') }, { label: t('পাসওয়ার্ড বদলান', 'Change password'), onPress: () => open('password') },
+      ...(admin ? [...waiting.slice(0, 10).map(x => ({ label: x.from, value: x.text, onPress: () => { setF({ id: x.id }); setAnswer(''); } })), ...(v('id') ? [{ label: t('উত্তর', 'Reply'), input: { value: answer, set: setAnswer } }, { label: t('উত্তর পাঠান', 'Send reply'), icon: 'send' as IconName, onPress: () => l.run(async () => { await api.post(`/admin/complaints/${v('id')}/reply`, { text: answer.trim() }); setF({}); await list.load(); }, t('উত্তর গেছে।', 'Reply sent.')) }] : [])]
+        : [{ label: t('সমস্যা জানান', 'Report a problem'), onPress: () => open('write') }, ...(list.data ?? []).slice(0, 5).map(x => ({ label: x.text, value: x.reply ?? t('উত্তরের অপেক্ষা', 'Awaiting a reply') })), ...(me.role === 'student' ? [{ label: t('অ্যাকাউন্ট মুছুন', 'Delete account'), danger: true, onPress: () => open('delete') }] : [])]),
+      { label: t('সার্ভার', 'Server'), value: me.base.replace(/^https?:\/\//, '') }],
+    action: { label: t('লগ আউট', 'Log out'), danger: true, onPress: l.leave },
+  }} />;
 }
 
 // ---- shell --------------------------------------------------------------------------
@@ -193,8 +213,7 @@ export function LiveApp({ session, lang, dark, setUi, keep, signOut }: { session
     phone.clearAlarms(); signOut();
   });
   const role = { student: t('শিক্ষার্থী', 'Student'), driver: t('চালক', 'Driver'), admin: t('অ্যাডমিন', 'Admin') }[session.role];
-  const profile: Spec = { title: '', pattern: 'list', kicker: role, head: session.name, desc: session.memberId, rows: [{ label: t('ভাষা', 'Language'), pick: { value: lang, set: v => setUi({ lang: v as Lang }), options: [{ v: 'bn', label: 'বাংলা' }, { v: 'en', label: 'English' }] } }, { label: t('ডার্ক মোড', 'Dark mode'), toggle: { on: dark, set: v => setUi({ dark: v }) } }, { label: t('সার্ভার', 'Server'), value: session.base.replace(/^https?:\/\//, '') }], action: { label: t('লগ আউট', 'Log out'), danger: true, onPress: leave } };
-  const l: L = { api, lang, t, n: x => digits(x, lang), say, run, tab, go, me: session, profile };
+  const l: L = { api, lang, t, n: x => digits(x, lang), say, run, tab, go, me: session, signOut, leave, dark, setUi };
   const View_ = { student: Student, driver: Driver, admin: Admin }[session.role];
   return (
     <View style={{ flex: 1, backgroundColor: th.bg }}>

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { GOOGLE_MAPS } from '../config';
 import { boundsOf, LEVEL_COLOR, type MapData, type P } from '../core/geo';
@@ -39,6 +39,7 @@ function Sketch({ data }: { data: MapData }) {
 
 export function MapPanel({ data, h, lang }: { data: MapData; h: number; lang: Lang }) {
   const [failed, setFailed] = useState(false), [traffic, setTraffic] = useState(true), [mode, setMode] = useState<'whole' | 'follow' | 'free'>(data.follow ? 'follow' : 'whole'), [n, setN] = useState(0);
+  useEffect(() => setMode(data.follow ? 'follow' : 'whole'), [data.follow]);
   const fail = useCallback(() => setFailed(true), []);
   const bn = lang === 'bn', can = data.buses.some(b => b.focus) || !!data.me;
   const p = { data, traffic, mode, focusKey: n, fail, stopView: (name: string, me: boolean, up: boolean) => <Stop name={name} me={me} up={up} />, busView: (label: string, color: string, big: boolean) => <Bus label={label} color={color} big={big} />, meView: Me };
@@ -59,7 +60,7 @@ export function MapPanel({ data, h, lang }: { data: MapData; h: number; lang: La
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 8, bottom: 6, gap: 4, alignItems: 'flex-start' }}>
         {traffic && !GOOGLE_MAPS && <View style={{ flexDirection: 'row', gap: 8, backgroundColor: '#FFFFFFE6', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>{used.map(l => <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><View style={{ width: 14, height: 5, borderRadius: 3, backgroundColor: LEVEL_COLOR[l] }} /><T s={12} c="#132B45">{names[l][bn ? 0 : 1]}</T></View>)}</View>}
-        {!GOOGLE_MAPS && <Text style={[styles.font, { fontSize: 10.5, color: '#24425F', backgroundColor: '#FFFFFFD9', paddingHorizontal: 5, borderRadius: 5, overflow: 'hidden' }]}>© OpenStreetMap contributors{failed ? '' : ' • OpenFreeMap'}</Text>}
+        {!GOOGLE_MAPS && <Text style={[styles.font, { fontSize: 10.5, color: '#24425F', backgroundColor: '#FFFFFFD9', paddingHorizontal: 5, borderRadius: 5, overflow: 'hidden' }]}>© OpenStreetMap contributors{failed ? '' : ' • OpenMapTiles • OpenFreeMap'}</Text>}
       </View>
     </View>
   );

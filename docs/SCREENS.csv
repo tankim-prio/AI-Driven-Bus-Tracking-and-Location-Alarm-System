@@ -2,7 +2,7 @@
 C01,"স্বাগতম",works in demo
 C02,"ভাষা বাছুন",works in demo
 C03,"আপনার যাত্রা",works in demo
-C04,"প্রবেশ করুন",design only
+C04,"প্রবেশ করুন",works in demo
 C05,"বিশ্ববিদ্যালয়",design only
 C06,"শিক্ষার্থী নিবন্ধন",design only
 C07,"অ্যাকাউন্ট তৈরি",design only
@@ -13,25 +13,25 @@ C11,"যাচাই চলছে",design only
 C12,"ডেমো প্রোফাইল",works in demo
 C13,"দ্বিতীয় ধাপ",design only
 C14,"অ্যাকাউন্ট স্থগিত",design only
-C15,"সেটিংস",design only
+C15,"সেটিংস",works in demo
 C16,"প্রোফাইল বদলান",design only
 C17,"পড়ার সুবিধা",works in demo
 C18,"ডিভাইস ও সেশন",design only
-C19,"অনুমতি",design only
+C19,"অনুমতি",works in demo
 C20,"লোকেশন",design only
-C21,"নোটিফিকেশন",design only
-C22,"গবেষণায় অংশগ্রহণ",design only
-C23,"ব্যক্তিগত ডেটা",design only
-C24,"গোপনীয়তা নীতি",design only
-C25,"ব্যবহারের শর্ত",design only
-C26,"সহায়তা",design only
-C27,"লগ আউট",design only
-C28,"অ্যাকাউন্ট মুছুন",design only
+C21,"নোটিফিকেশন",works in demo
+C22,"গবেষণায় অংশগ্রহণ",works in demo
+C23,"ব্যক্তিগত ডেটা",works in demo
+C24,"গোপনীয়তা নীতি",works in demo
+C25,"ব্যবহারের শর্ত",works in demo
+C26,"সহায়তা",works in demo
+C27,"লগ আউট",works in demo
+C28,"অ্যাকাউন্ট মুছুন",works in demo
 C29,"অনুরোধ নিবন্ধিত",design only
 C30,"কাছের ডিভাইস",design only
 C31,"ক্যামেরা",design only
-C32,"ব্যাকগ্রাউন্ড সেবা",design only
-C33,"সম্মতি প্রত্যাহার",design only
+C32,"ব্যাকগ্রাউন্ড সেবা",works in demo
+C33,"সম্মতি প্রত্যাহার",works in demo
 C34,"ওয়েব অনুরোধ",design only
 S01,"শুভ সকাল, তানভীর",works in demo
 S02,"যাত্রা পরিকল্পনা",works in demo
@@ -76,7 +76,7 @@ S40,"জরুরি সহায়তা",works in demo
 S41,"বার্তা পাঠানো হয়েছে",works in demo
 S42,"আমার যাত্রা",works in demo
 S43,"বাসের সময়সূচি",works in demo
-S44,"ট্রাফিক",design only
+S44,"ট্রাফিক",works in demo
 S45,"বড় মানচিত্র",works in demo
 S46,"বাস বদলাবেন?",works in demo
 S47,"যাত্রা বাতিল",works in demo
@@ -94,7 +94,7 @@ S58,"SOS গৃহীত",works in demo
 D01,"আজকের দায়িত্ব",works in demo
 D02,"দৈনিক সময়সূচি",works in demo
 D03,"সংযোগের অবস্থা",works in demo
-D04,"গাড়ির তথ্য",design only
+D04,"গাড়ির তথ্য",works in demo
 D05,"ট্রিপ যাচাই",works in demo
 D06,"নেভিগেশন",works in demo
 D07,"ভয়েস নির্দেশনা",design only
@@ -198,7 +198,7 @@ X19,"প্রোফাইল যাচাই",design only
 X20,"সিটের তথ্য অনিশ্চিত",design only
 S59,"বাসের আসন",works in demo
 S60,"শিক্ষার্থী পরিচয়",design only
-D25,"চালক প্রোফাইল",design only
+D25,"চালক প্রোফাইল",works in demo
 D26,"GPS বিচ্ছিন্ন",design only
 D27,"রুটের বাইরে",design only
 D28,"ট্রিপ পুনরায় শুরু",works in demo

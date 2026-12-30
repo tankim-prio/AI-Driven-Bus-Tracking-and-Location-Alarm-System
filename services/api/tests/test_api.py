@@ -301,3 +301,21 @@ def test_driver_sees_a_cash_claim_before_verifying(w):
     call(w, "s1", "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="code", code=code))
     call(w, "s1", "POST", f"/payments/{j}/claim")
     assert [x["journey_id"] for x in call(w, "driver", "GET", f"/trips/{w.trip}/requests").json()["cash"]] == [j]
+
+
+def test_password_change_signs_out_other_devices(w):
+    other = w.c.post("/api/v1/auth/login", json=dict(email="s1@example.edu", password=PW)).json()["access_token"]
+    assert call(w, "s1", "POST", "/auth/password", dict(current="wrong", new="another-pass-99")).status_code == 403
+    assert call(w, "s1", "POST", "/auth/password", dict(current=PW, new="short")).status_code == 422
+    assert call(w, "s1", "POST", "/auth/password", dict(current=PW, new="another-pass-99")).status_code == 204
+    assert w.c.get("/api/v1/users/me", headers={"Authorization": "Bearer " + other}).status_code == 401
+    assert call(w, "s1", "GET", "/users/me").status_code == 200
+    assert w.c.post("/api/v1/auth/login", json=dict(email="s1@example.edu", password="another-pass-99")).status_code == 200
+
+
+def test_complaint_and_reply_stay_private(w):
+    x = call(w, "s1", "POST", "/complaints", dict(category="bus", text="The bus was late")).json()["id"]
+    assert call(w, "s2", "GET", "/complaints").json() == []
+    assert call(w, "s1", "POST", f"/admin/complaints/{x}/reply", dict(text="no")).status_code == 403
+    assert call(w, "admin", "POST", f"/admin/complaints/{x}/reply", dict(text="We will check")).status_code == 200
+    assert call(w, "s1", "GET", "/complaints").json()[0]["reply"] == "We will check"

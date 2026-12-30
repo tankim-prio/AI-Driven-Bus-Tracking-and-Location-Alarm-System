@@ -163,6 +163,26 @@ def logout(a: Auth, s: DB, everywhere: bool = False):
     s.commit()
 
 
+class PasswordIn(In):
+    current: str = Field(max_length=128)
+    new: str = Field(min_length=10, max_length=128)
+
+
+@api.post("/auth/password", status_code=204)
+def change_password(b: PasswordIn, a: Auth, s: DB):
+    """Signs out every other device, in case the old password was known to someone."""
+    throttle(f"password:{a.user_id}", 5)
+    try:
+        ph.verify(a.user.password, b.current)
+    except Argon2Error:
+        fail(403, "wrong_password")
+    a.user.password = ph.hash(b.new)
+    for x in s.scalars(select(AuthSession).where(AuthSession.user_id == a.user_id, AuthSession.id != a.id)):
+        x.revoked = True
+    audit(s, a.user, "password_changed", a.user_id)
+    s.commit()
+
+
 @api.get("/auth/sessions")
 def sessions(a: Auth, s: DB):
     return [{"id": x.id, "device": x.device, "current": x.id == a.id} for x in s.scalars(select(AuthSession).where(AuthSession.user_id == a.user_id, AuthSession.revoked.is_(False), AuthSession.refresh_until > now()))]
@@ -615,6 +635,29 @@ def complain(b: ComplaintIn, u: Anyone, s: DB):
     s.add(x)
     s.commit()
     return {"id": x.id}
+
+
+def complaint_out(x: Complaint, name: str = "") -> dict:
+    return {"id": x.id, "category": x.category, "text": x.text, "reply": x.reply, "created_at": x.created_at, "from": name}
+
+
+@api.get("/complaints")
+def complaints(u: Anyone, s: DB):
+    q = select(Complaint, User.name).join(User, User.id == Complaint.user_id).where(User.institution_id == u.institution_id).order_by(Complaint.created_at.desc()).limit(100)
+    return [complaint_out(x, n) for x, n in s.execute(q if u.role == "admin" else q.where(Complaint.user_id == u.id))]
+
+
+class ReplyIn(In):
+    text: str = Field(min_length=2, max_length=2000)
+
+
+@api.post("/admin/complaints/{complaint_id}/reply")
+def reply(complaint_id: str, b: ReplyIn, u: Admin, s: DB):
+    x = s.scalar(select(Complaint).join(User, User.id == Complaint.user_id).where(Complaint.id == complaint_id, User.institution_id == u.institution_id)) or fail(404, "complaint_not_found")
+    x.reply = b.text
+    audit(s, u, "complaint_answered", x.id)
+    s.commit()
+    return complaint_out(x)
 
 
 class AlarmIn(In):
