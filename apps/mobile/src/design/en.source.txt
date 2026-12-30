@@ -1,0 +1,649 @@
+Sign in
+Your dashboard opens according to your approved account.
+Open demo
+University
+Choose an institution
+Email
+Password
+Forgot password?
+Register
+Find your institution
+Search by name or code
+Select
+Student registration
+Identity
+Step 1 / 2
+Contact details
+Full name
+Tanvir
+Student ID
+Department
+Batch
+Institution
+Create account
+Contact
+Step 2 / 2
+Verify
+Phone
+Optional
+Type it again
+Privacy policy
+Terms of use
+Verify identity
+Check your email
+Enter the code sent to your university email.
+Confirm
+Code
+Send code again
+Recover password
+Reset link
+Use your registered email.
+Send link
+New password
+Security
+Choose a password you have not used before.
+Save
+Under review
+Waiting
+You can sign in once the institution approves you.
+Back to sign in
+Application
+Help
+Second step
+Enter the code from your authenticator.
+Verify
+Account suspended
+Access closed
+Contact your institution.
+Go back
+Settings
+Your preferences
+Account and device
+Demo profile
+Profile
+Language
+Theme and reading
+Sessions
+Permissions
+Research consent
+Data and privacy
+Log out
+Edit profile
+Photo and emergency contact are optional.
+Photo
+Add
+Name
+Emergency contact
+Favourite route
+Devices and sessions
+2 sessions
+Sign out of devices you do not recognise.
+Close other sessions
+Android • this phone
+Chrome • yesterday
+Change password
+@@ফোনের অবস্থা
+Phone status
+Allow access only when it is needed.
+Back
+Location
+Notifications
+Bluetooth
+Camera
+Background
+Alarm test
+Nearest stop
+Your location is used during a journey to estimate walking time.
+Allow while using
+Choose a stop myself
+Turn on alerts
+Without permission you may miss messages about your bus.
+Sample phone settings
+Later
+Research participation
+Take part voluntarily
+You can use the service without consenting.
+Give consent
+What will be stored
+Do not take part
+Withdraw consent
+Personal data
+Your control
+See, change or ask to delete your data
+Request a copy of my data
+Policy
+Delete account
+Personal learning
+Draft policy
+Personal tracking stops when the journey ends.
+Location
+Active journey
+Research
+Separate consent
+Retention
+Institution approval pending
+Draft terms
+Estimated times can change.
+Use the phone safely
+Correct identity
+Right to dispute a fare
+Support ticket
+Do not write a password or OTP.
+Submit
+Subject
+Account
+Message
+Describe the problem
+Screenshot
+@@বের হবেন?
+Log out?
+End any active trip first.
+Cancel
+Warning
+After verification, deletion of your personal data begins.
+Verify identity again
+Cancel request
+Web request
+Request recorded
+Check your confirmation email.
+Sign-in page
+Nearby devices
+Nearby signals help identify the bus.
+Board with QR
+QR scan
+Turn on the camera only to read the code.
+Scan
+Manual check
+Background service
+Battery limits
+Alerts may be late while the screen is off.
+Phone settings
+Collection will stop
+No further data will be collected for research.
+Withdraw
+Remove account
+You can also ask without the app.
+Verification link
+Registered email
+Type here
+Choose a stop
+Chittagong Road
+220 m walk from the pin
+Use this stop
+Find a stop
+Chittagong
+Current location
+Kanchpur • 2.4 km
+Favourite journeys
+Saved routes
+Reuse an earlier journey with one tap.
+New route
+Campus • morning
+Home • afternoon
+Edit route
+@@দেরির ঝুঁকি
+Risk of being late
+Little time
+Arriving by 10:15 on this trip is uncertain.
+See alternatives
+Earlier bus
+Change the time
+Sound and time
+Alarm preferences
+Change each stage separately.
+Mode
+Minutes
+Tone
+Bell
+Vibration
+On
+Snooze
+1 minute
+Repeat
+Regular journey
+Which days do you travel?
+08:45 am • Bus 02
+Sunday
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+Traffic
+Moderately slow
+Kanchpur • sample from buses on this route
+Map
+Signal
+2 minutes
+Madanpur
+No data
+Erase what was learned?
+Reset times
+The default preparation time will be used.
+Confirm
+Save receipt
+A sample of what you see after saving.
+Done
+Receipt
+@@গাড়ির তথ্য
+Vehicle details
+Bus 02
+Capacity
+Model
+Report a fault
+Voice guidance
+Bangla
+Stop the vehicle before changing settings.
+Turn directions
+Stop announcements
+Passenger count
+Traffic warnings
+Reconcile
+1 mismatch
+A history of changes is kept.
+Send for review
+Type
+Passenger or fare
+Reason
+Reference
+Student
+5,000 registered
+Search by name, ID or department
+Add student
+Active
+Awaiting check
+Filter
+Student details
+CSE • authorised details
+Edit
+Suspend or reactivate
+Journey history
+Fare dispute
+Student form
+Identity and department
+New or existing record
+ID
+Institutional
+@@চালক ব্যবস্থাপনা
+Driver management
+35 drivers
+Authorised contact only
+Add driver
+Rafiq • D-12
+Assignment
+Performance
+Driver form
+The authority must verify this
+Rafiq
+Employee ID
+Authorised phone
+Status
+Bus list
+30 buses
+24 running • 6 offline
+Add vehicle
+50 seats
+Bus 05
+In service
+Assignment
+Retire bus
+Vehicle form
+Registration and service
+Name and logo
+Bus
+Maker and model
+Colour
+Blue
+Seats
+Fitness and service
+Route management
+Route 03
+Chittagong Road → Gausia
+Schedule
+Edit stops
+Return direction
+Alternative route
+Stop order
+To campus
+Check order and location.
+Save order
+01 Chittagong Road
+02 Kanchpur
+03 Madanpur
+04 Gausia
+Add stop
+Working days
+Morning • Route 03
+Add schedule
+Bus 01
+Bus 03
+@@টিকিট ১১৮
+Ticket 118
+Never delete the original transaction.
+Review decision
+Claim
+Change
+History
+Collection analysis
+Verified fares today
+Report
+Due
+Yesterday
+By route
+Transactions
+Traffic analysis
+Kanchpur • slow
+4 observations • 3 minutes ago
+Fleet
+Speed
+7 km/h
+By time
+Route change request
+AI suggestion
+Route 03 • demand
+Forecast • not yet verified
+See demand
+Expected passengers
+1 extra bus
+Maintenance
+2 services due
+Vehicle condition and dates
+New log
+Bus 12
+Fitness
+Past work
+Service log
+Maintenance history
+Last service
+Date
+Interval
+90 days
+Next service
+Fitness expiry
+Fault
+Brake check
+@@গবেষণা বিশ্লেষণ
+Research analysis
+DEMO • 120 journeys
+Not a research result • sample
+Dataset
+Missed bus
+Unknown outcome
+ETA error
+3 minutes
+Alarm delivery
+Data quality
+Model evaluation
+Approval pending • demo
+Audit
+Comparison
+Calibration
+Under test
+Confidence limits
+Model card
+Roles and permissions
+Transport officer
+Limited to the institution
+Review
+View fleet
+Personal history
+Export reports
+Approve fares
+Report centre
+Daily and monthly
+Personal exports are audited.
+Export
+Passengers and seats
+Drivers and delays
+Fares and dues
+GPS and quality
+Alarms and misses
+Report filter
+Date range
+Limited by permission
+Apply
+1–31 December
+All
+Route
+Driver
+Limited
+System settings
+Administration and security
+Users
+MFA and sessions
+Server
+Logs
+Backup
+Data retention
+Check export
+De-identified report
+Personal data is left out.
+Prepare
+Report ready
+Demo • no file was created.
+View log
+@@অ্যাডমিন সহকারী
+Admin assistant
+Which route is busiest?
+Today • authorised summary
+In the sample, Route 03 has the most demand.
+Source
+Fleet summary
+Wrong answer
+Administrative message
+Draft • will not be sent
+Preview
+Recipients
+Delay
+10 minutes late
+Check the change
+Are you sure?
+Check the reason, permission and effect.
+Write a reason
+Restricted access • reason recorded
+Gausia
+Fare
+Duplicate entries
+Mismatch
+Driver and bus
+Check for double booking at the same time.
+Check effect
+Vehicle
+Date and time
+Driver performance
+D-12 • 18 trips
+Consider traffic and GPS errors
+On time
+Details
+Route form
+Outbound and return have separate orders
+Campus
+Direction
+Return
+Distance
+20 km
+Choose stops
+Stop location
+Kanchpur
+Check the pin and route direction.
+Order
+Remove
+Trip schedule
+Morning
+Check holiday exceptions.
+Time
+Day
+Boarding and alighting
+By stop • today
+@@নীতির অনুমোদন
+Policy approval
+The draft is not in force.
+Return for review
+Earlier receipts
+Unchanged
+Correction
+Transaction audit
+Original record intact
+Verified
+Discount
+Demand and busy hours
+8–9 am
+Route 03 • sample week
+Seat use
+Expected demand
+Heatmap
+Incident update
+Receipt and resolution are separate
+Received
+Responsible
+Office
+Note
+Research data
+Consented, de-identified data
+Consent
+Expiry
+Under review
+Not used for live decisions
+Data
+Limitations
+Field test pending
+Rollback
+Approval
+Off
+Backup and restore
+Not tested yet
+Encrypted backup
+Last copy
+Not certain
+Restore
+Isolated environment
+Message preview
+Route 03 • waiting passengers • sample
+Close
+Please wait
+Loading
+The server has not replied yet.
+Sample result
+No bus found
+No trips
+Change the time or stop.
+Search again
+No internet
+Offline
+Last sync 08:12 • not live
+Try again
+Waiting records
+Saved routes
+Sync
+@@ট্রাফিক অজানা
+Traffic unknown
+Not enough data
+No recent observations on this road.
+Schedule
+Sync complete
+2 records
+Old points did not replace the newer position.
+Demo
+Duplicates
+Service unavailable
+The server is not responding
+The new transaction is not confirmed.
+Try again
+No access
+Restricted
+This record is outside your role.
+Session ended
+Sign in again
+Personal details have been hidden.
+Sign in
+AI unavailable
+Using the schedule
+This is not a prediction.
+Low accuracy
+Weak GPS
+Estimated 7–16 minutes. Arrival is not confirmed.
+See data quality
+Bus full
+No seats left
+A seat cannot be guaranteed.
+Alternatives
+List
+Details do not match
+Check again
+The ID or password may be wrong.
+QR expired
+Not verified
+Use the new code on the bus.
+Scan again
+Alarm not allowed
+It may not ring
+Nothing can be guaranteed without system permission.
+Test again
+Phone restarted
+Check your active trip
+Expired alarms will not ring.
+Track again
+Request stuck
+Payment not verified
+Do not submit again until the earlier request is checked.
+Last status
+Signal is back
+A new point arrived
+An older position did not replace it.
+Last update
+3 seconds ago
+@@প্রোফাইল যাচাই
+Profile check
+This ID is in use
+Recover the old account instead of making a new one.
+Seat data uncertain
+The count does not match
+It will update once the manual check is done.
+Other buses
+Bus times
+Student identity
+Change details
+Driver profile
+Approved
+GPS lost
+Last sync 2 minutes ago
+Check phone settings after stopping safely.
+Pause trip
+Off route
+Check the route
+Do not skip mandatory stops.
+Return to route
+Detour permission
+Voice
+Institution settings
+Check the profile before publishing
+Institution code
+Logo
+Server monitoring
+Service running
+Sample • no paid services
+API time
+Reconnects
+Quota
+Not verified
+Cancel trip
+Cancel TR-209?
+Waiting students will be shown alternatives.
+Breakdown
+Change assignment
+Do not cancel
+Password and MFA
+Admin security
+Verify identity again before changing
+Report preview
+Route 03 • daily
+De-identified summary only
+Trips
+Passengers
+Waiting
+Format
+Double booking
+The times clash
+D-12 is already on a trip.
+Change driver
