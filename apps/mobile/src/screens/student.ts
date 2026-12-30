@@ -1,6 +1,6 @@
 import { money } from '../core';
 import { Linking } from 'react-native';
-import { act, busView, etaTo, getState, hhmm, leads, options, stopTime, STOPS, target, trip, type Journey, type Trip } from '../demo/engine';
+import { act, busView, etaTo, getState, hhmm, kmBetween, leads, options, stopTime, STOPS, target, trip, type Journey, type Trip } from '../demo/engine';
 import { alarm, realAlarms } from '../native/alarm';
 import type { Ctx, Screen } from './ctx';
 import type { Row, Spec } from '../ui/kit';
