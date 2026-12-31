@@ -1,5 +1,5 @@
 # Research gaps (first pass, 31 December 2026)
-Based on about 40 searches and 19 records in `literature.csv`. Most records were checked from abstracts or previews only. "Not found" means not found in this pass; it is not proof of novelty.
+Based on about 30 searches and 19 records in `literature.csv`. Most records were checked from abstracts or previews only. "Not found" means not found in this pass; it is not proof of novelty.
 
 | Direction | State of the field | Judgement |
 |---|---|---|
