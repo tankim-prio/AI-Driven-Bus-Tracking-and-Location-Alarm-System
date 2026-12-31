@@ -3,7 +3,7 @@ python -m app.manage demo   (fictional route and today's trips; refuses to run i
 import getpass, json, os, pathlib, sys
 from datetime import timedelta
 from sqlalchemy import select
-from .db import Base, FarePolicy, Institution, Route, RouteStop, SessionLocal, Trip, User, Vehicle, engine, now
+from .db import FarePolicy, Institution, Route, RouteStop, SessionLocal, Trip, User, Vehicle, migrate, now
 from .main import ph
 
 # Positions read from OpenStreetMap. Exact boarding points still need checking on the ground.
@@ -46,7 +46,7 @@ def world(s, passwords):
 
 
 if __name__ == "__main__":
-    Base.metadata.create_all(engine)
+    migrate()
     with SessionLocal() as s:
         if sys.argv[1:] == ["demo"]:
             if os.environ.get("ENV") == "production":

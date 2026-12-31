@@ -35,7 +35,7 @@ class Institution(Base):
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint("role in ('student','driver','admin')"), CheckConstraint("status in ('pending','active','suspended','deletion_requested')"), UniqueConstraint("institution_id", "member_id"))
+    __table_args__ = (CheckConstraint("role in ('student','driver','admin')"), CheckConstraint("status in ('pending','active','suspended','deletion_requested','deleted')"), UniqueConstraint("institution_id", "member_id"))
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=uid)
     institution_id: Mapped[str] = mapped_column(ForeignKey("institutions.id"), index=True)
     role: Mapped[str] = mapped_column(String(10))
@@ -53,6 +53,9 @@ class AuthSession(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     access: Mapped[str] = mapped_column(String(64), unique=True)
     refresh: Mapped[str] = mapped_column(String(64), unique=True)
+    # The previous refresh token works for two minutes or until the new tokens are used, in case the reply that carried them was lost.
+    old_refresh: Mapped[str | None] = mapped_column(String(64), index=True)
+    rotated_at: Mapped[datetime | None]
     access_until: Mapped[datetime]
     refresh_until: Mapped[datetime]
     revoked: Mapped[bool] = mapped_column(default=False)
@@ -250,3 +253,13 @@ class AuditLog(Base):
 URL = os.environ.get("DATABASE_URL", "sqlite:///./btlas-dev.db")
 engine = create_engine(URL, pool_pre_ping=True, **({"connect_args": {"check_same_thread": False}} if URL.startswith("sqlite") else {}))
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
+
+
+def migrate():
+    """Brings the database to the newest version. Migrations live in services/api/migrations."""
+    from pathlib import Path
+    from alembic import command
+    from alembic.config import Config
+    c = Config()
+    c.set_main_option("script_location", str(Path(__file__).parents[1] / "migrations"))
+    command.upgrade(c, "head")

@@ -17,7 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import core
 from .db import (AlarmEvent, AuditLog, AuthSession, Base, BoardingEvent, Complaint, CurrentLocation, FarePolicy, GpsLog, Incident,
-                 Institution, Journey, Payment, ResearchConsent, Route, SessionLocal, Trip, User, Vehicle, engine, now, uid)
+                 Institution, Journey, Payment, ResearchConsent, Route, SessionLocal, Trip, User, Vehicle, engine, migrate, now, uid)
 
 ACCESS, REFRESH, QR_SECONDS = timedelta(minutes=30), timedelta(days=30), 60
 ARRIVE_M, OFF_ROUTE_M, MAX_KMH = 80, 300, 130
@@ -31,11 +31,12 @@ digest = lambda t: hashlib.sha256(t.encode()).hexdigest()  # noqa: E731
 async def lifespan(_: FastAPI):
     if os.environ.get("ENV") == "production" and not os.environ.get("QR_SECRET"):
         raise RuntimeError("QR_SECRET must be set in production")
-    Base.metadata.create_all(engine)
+    migrate()
     yield
 
 
-app = FastAPI(title="AI-BTLAS API", version="0.1.0", lifespan=lifespan)
+PRODUCTION = os.environ.get("ENV") == "production"
+app = FastAPI(title="AI-BTLAS API", version="0.1.0", lifespan=lifespan, **(dict(docs_url=None, redoc_url=None, openapi_url=None) if PRODUCTION else {}))
 api = APIRouter(prefix="/api/v1")
 
 
@@ -57,7 +58,11 @@ def by_token(s: Session, token: str) -> AuthSession | None:
 
 
 def auth(s: DB, authorization: Annotated[str, Header()] = "") -> AuthSession:
-    return by_token(s, authorization.removeprefix("Bearer ")) or fail(401, "not_signed_in")
+    a = by_token(s, authorization.removeprefix("Bearer ")) or fail(401, "not_signed_in")
+    if a.old_refresh:  # The phone has the new tokens, so the earlier refresh token is finished.
+        a.old_refresh = None
+        s.commit()
+    return a
 
 
 Auth = Annotated[AuthSession, Depends(auth)]
@@ -99,7 +104,11 @@ attempts: dict[str, deque] = defaultdict(deque)
 
 
 def throttle(key: str, limit: int = 8, window: int = 300):
-    q, t = attempts[key], time.monotonic()
+    t = time.monotonic()
+    if len(attempts) > 5000:
+        for k in [k for k, v in attempts.items() if not v or v[-1] < t - 900]:
+            del attempts[k]
+    q = attempts[key]
     while q and q[0] < t - window:
         q.popleft()
     if len(q) >= limit:
@@ -109,6 +118,7 @@ def throttle(key: str, limit: int = 8, window: int = 300):
 
 def issue(s: Session, a: AuthSession) -> dict:
     access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    a.old_refresh, a.rotated_at = a.refresh, now()
     a.access, a.refresh, a.access_until, a.refresh_until = digest(access), digest(refresh), now() + ACCESS, now() + REFRESH
     s.commit()
     return {"access_token": access, "refresh_token": refresh, "expires_in": int(ACCESS.total_seconds()), "role": a.user.role}
@@ -117,6 +127,7 @@ def issue(s: Session, a: AuthSession) -> dict:
 @api.post("/auth/register", status_code=201)
 def register(b: Register, s: DB):
     """Creates students only. Nobody can register as a driver or an administrator."""
+    throttle("register", 30)
     inst = s.scalar(select(Institution).where(Institution.code == b.institution_code)) or fail(404, "institution_not_found")
     s.add(User(institution_id=inst.id, role="student", status="pending", email=b.email.lower(), member_id=b.member_id, name=b.name, password=ph.hash(b.password)))
     try:
@@ -150,7 +161,8 @@ class RefreshIn(In):
 
 @api.post("/auth/refresh")
 def refresh(b: RefreshIn, s: DB):
-    a = s.scalar(select(AuthSession).where(AuthSession.refresh == digest(b.refresh_token)).with_for_update())
+    d = digest(b.refresh_token)
+    a = s.scalar(select(AuthSession).where((AuthSession.refresh == d) | ((AuthSession.old_refresh == d) & (AuthSession.rotated_at > now() - timedelta(minutes=2)))).with_for_update())
     if not a or a.revoked or a.refresh_until < now() or a.user.status != "active":
         fail(401, "not_signed_in")
     return issue(s, a)
@@ -278,12 +290,36 @@ def routes(u: Anyone, s: DB):
     return [{"id": r.id, "name": r.name, "direction": r.direction, "line": json.loads(r.line), "traffic": traffic(s, r), "stops": [{"position": x.position, "name_bn": x.name_bn, "name_en": x.name_en, "lat": x.lat, "lon": x.lon, "km": x.km, "minutes": x.minutes} for x in r.stops]} for r in s.scalars(select(Route).where(Route.institution_id == u.institution_id))]
 
 
+def close_trip(s: Session, t: Trip, status: str):
+    """Leaves no journey open: riders on board are completed, everyone else is released."""
+    for j in s.scalars(select(Journey).where(Journey.trip_id == t.id, Journey.state.not_in(core.TERMINAL))):
+        if j.state in ("confirmed", "temp_exit"):
+            j.state, j.completed_at = "completed", now()
+        else:
+            j.state = "missed" if status == "ended" else "cancelled"
+    t.status = status
+
+
+def sweep(s: Session, institution_id: str):
+    """Closes trips nobody started within two hours, and trips left running without any position for six hours."""
+    old = s.scalars(select(Trip).where(Trip.institution_id == institution_id, Trip.departs_at < now() - timedelta(hours=2), Trip.status.in_(("scheduled", "active", "paused")))).all()
+    for t in old:
+        cur = s.get(CurrentLocation, t.id)
+        if t.status == "scheduled":
+            close_trip(s, t, "cancelled")
+        elif max(t.departs_at, cur.recorded_at if cur else t.departs_at) < now() - timedelta(hours=6):
+            close_trip(s, t, "ended")
+    if s.dirty:
+        s.commit()
+
+
 def trip_out(s: Session, t: Trip) -> dict:
     return {"id": t.id, "bus": t.vehicle.number, "route_id": t.route_id, "departs_at": t.departs_at, "status": t.status, "occupancy": occupancy(s, t)}
 
 
 @api.get("/schedules")
 def schedules(u: Anyone, s: DB, hours: Annotated[int, Field(ge=1, le=48)] = 24):
+    sweep(s, u.institution_id)
     q = select(Trip).where(Trip.institution_id == u.institution_id, Trip.departs_at.between(now() - timedelta(hours=4), now() + timedelta(hours=hours))).order_by(Trip.departs_at)
     return [{**trip_out(s, t), "location": location(s, t)} for t in s.scalars(q.where(Trip.driver_id == u.id) if u.role == "driver" else q)]
 
@@ -366,7 +402,8 @@ def positions(trip_id: str, b: Fixes, u: Annotated[User, Depends(uploader)], s: 
 
 
 @api.post("/trips/{trip_id}/{action}")
-def drive(trip_id: str, action: Literal["start", "pause", "resume", "end"], u: Driver, s: DB):
+def drive(trip_id: str, action: Literal["start", "pause", "resume", "end"], u: Driver, s: DB, everyone_off: bool = False):
+    """Ending asks once about riders who never confirmed getting off. With everyone_off the driver confirms it for them."""
     t = trip_for(s, u, trip_id, lock=True)
     src, dst = {"start": ({"scheduled"}, "active"), "pause": ({"active"}, "paused"), "resume": ({"paused"}, "active"), "end": ({"active", "paused"}, "ended")}[action]
     if t.status == dst:
@@ -375,11 +412,15 @@ def drive(trip_id: str, action: Literal["start", "pause", "resume", "end"], u: D
         fail(409, f"trip_is_{t.status}")
     if action == "start" and s.scalar(select(Trip.id).where(Trip.driver_id == u.id, Trip.status.in_(("active", "paused")))):
         fail(409, "another_trip_is_active")
+    if action == "start" and t.departs_at > now() + timedelta(hours=3):
+        fail(409, "too_early")
     if action == "end":
-        if s.scalar(select(func.count()).select_from(Journey).where(Journey.trip_id == t.id, Journey.state.in_(("confirmed", "temp_exit", "pending")))):
+        left = s.scalar(select(func.count()).select_from(Journey).where(Journey.trip_id == t.id, Journey.state.in_(("confirmed", "temp_exit", "pending"))))
+        if left and not everyone_off:
             fail(409, "passengers_unresolved")
-        for j in s.scalars(select(Journey).where(Journey.trip_id == t.id, Journey.state == "waiting")):
-            j.state = "missed"
+        if left:
+            audit(s, u, "trip_end_confirmed_everyone_off", t.id, str(left))
+        close_trip(s, t, "ended")
     t.status = dst
     audit(s, u, f"trip_{action}", t.id)
     s.commit()
@@ -702,8 +743,12 @@ def consent(b: ConsentIn, u: Student, s: DB):
 
 # ---- administration ---------------------------------------------------------
 @api.get("/admin/users")
-def users(u: Admin, s: DB, status: str = "pending"):
-    return [{"id": x.id, "name": x.name, "member_id": x.member_id, "role": x.role, "status": x.status} for x in s.scalars(select(User).where(User.institution_id == u.institution_id, User.status == status).limit(200))]
+def users(u: Admin, s: DB, status: str = "pending", q: Annotated[str, Field(max_length=60)] = ""):
+    """status=all lists everyone except removed accounts. Accounts that need a decision come first."""
+    w = select(User).where(User.institution_id == u.institution_id, User.status != "deleted" if status == "all" else User.status == status)
+    if q.strip():
+        w = w.where(User.name.icontains(q.strip(), autoescape=True) | User.member_id.icontains(q.strip(), autoescape=True))
+    return [{"id": x.id, "name": x.name, "member_id": x.member_id, "role": x.role, "status": x.status} for x in s.scalars(w.order_by(User.status.not_in(("pending", "deletion_requested")), User.name).limit(200))]
 
 
 class StatusIn(In):
@@ -716,6 +761,8 @@ def set_status(user_id: str, b: StatusIn, u: Admin, s: DB):
     x = s.scalar(select(User).where(User.id == user_id, User.institution_id == u.institution_id)) or fail(404, "user_not_found")
     if x.id == u.id:
         fail(409, "cannot_change_yourself")
+    if x.status in ("deletion_requested", "deleted"):
+        fail(409, f"account_{x.status}")
     x.status = b.status
     if b.status == "suspended":
         for a in s.scalars(select(AuthSession).where(AuthSession.user_id == x.id)):
@@ -723,6 +770,33 @@ def set_status(user_id: str, b: StatusIn, u: Admin, s: DB):
     audit(s, u, f"user_{b.status}", x.id, b.reason)
     s.commit()
     return {"id": x.id, "status": x.status}
+
+
+class ResetIn(In):
+    password: str = Field(min_length=10, max_length=128)
+
+
+@api.post("/admin/users/{user_id}/password", status_code=204)
+def reset_password(user_id: str, b: ResetIn, u: Admin, s: DB):
+    """There is no email service, so the office sets a temporary password and tells the person."""
+    x = s.scalar(select(User).where(User.id == user_id, User.institution_id == u.institution_id, User.role != "admin")) or fail(404, "user_not_found")
+    x.password = ph.hash(b.password)
+    for a in s.scalars(select(AuthSession).where(AuthSession.user_id == x.id)):
+        a.revoked = True
+    attempts.pop(x.email, None)
+    audit(s, u, "password_reset", x.id)
+    s.commit()
+
+
+@api.post("/admin/users/{user_id}/delete", status_code=204)
+def finish_deletion(user_id: str, u: Admin, s: DB):
+    """Removes the person's details after their own request. Trip and fare totals stay, without a name."""
+    x = s.scalar(select(User).where(User.id == user_id, User.institution_id == u.institution_id, User.status == "deletion_requested")) or fail(404, "user_not_found")
+    x.status, x.name, x.member_id, x.email, x.password = "deleted", "Removed", f"X-{x.id[:12]}", f"{x.id}@removed.invalid", DUMMY
+    for c in s.scalars(select(Complaint).where(Complaint.user_id == x.id)):
+        c.text, c.reply = "Removed", c.reply and "Removed"
+    audit(s, u, "account_removed", x.id)
+    s.commit()
 
 
 class DriverIn(In):
@@ -750,6 +824,24 @@ def setup(u: Admin, s: DB):
     return {"routes": [{"id": r.id, "name": r.name} for r in s.scalars(mine(Route))], "vehicles": [{"id": v.id, "number": v.number, "capacity": v.capacity} for v in s.scalars(mine(Vehicle))], "drivers": [{"id": d.id, "name": d.name, "member_id": d.member_id} for d in s.scalars(mine(User).where(User.role == "driver", User.status == "active"))]}
 
 
+class VehicleIn(In):
+    number: str = Field(min_length=1, max_length=10)
+    registration: str = Field(min_length=2, max_length=40)
+    capacity: int = Field(ge=1, le=200)
+
+
+@api.post("/admin/vehicles", status_code=201)
+def add_vehicle(b: VehicleIn, u: Admin, s: DB):
+    v = Vehicle(institution_id=u.institution_id, **b.model_dump())
+    s.add(v)
+    audit(s, u, "vehicle_added", b.number)
+    try:
+        s.commit()
+    except IntegrityError:
+        fail(409, "already_registered")
+    return {"id": v.id}
+
+
 class TripIn(In):
     route_id: str
     vehicle_id: str
@@ -773,6 +865,24 @@ def add_trip(b: TripIn, u: Admin, s: DB):
     audit(s, u, "trip_added", t.id)
     s.commit()
     return trip_out(s, t)
+
+
+@api.post("/admin/trips/{trip_id}/cancel")
+def cancel_trip(trip_id: str, u: Admin, s: DB):
+    """Cancels a planned trip, or closes one whose driver can no longer do it. Waiting students are released."""
+    t = trip_for(s, u, trip_id, lock=True)
+    if t.status in ("ended", "cancelled"):
+        fail(409, f"trip_is_{t.status}")
+    was = t.status
+    close_trip(s, t, "cancelled" if was == "scheduled" else "ended")
+    audit(s, u, "trip_cancelled" if was == "scheduled" else "trip_closed_by_office", t.id)
+    s.commit()
+    return trip_out(s, t)
+
+
+@api.get("/admin/fare-policies")
+def policies(u: Admin, s: DB):
+    return [{"version": p.version, "rate": str(p.rate), "minimum": str(p.minimum), "discount": str(p.discount), "source": p.source} for p in s.scalars(select(FarePolicy).where(FarePolicy.institution_id == u.institution_id).order_by(FarePolicy.version.desc()))]
 
 
 class PolicyIn(In):

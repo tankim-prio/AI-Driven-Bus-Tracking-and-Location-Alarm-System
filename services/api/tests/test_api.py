@@ -4,7 +4,7 @@ from datetime import timedelta  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from app import core, main  # noqa: E402
-from app.db import Base, CurrentLocation, GpsLog, SessionLocal, User, engine, now  # noqa: E402
+from app.db import Base, CurrentLocation, GpsLog, SessionLocal, User, engine, migrate, now  # noqa: E402
 from app.manage import STOPS, world  # noqa: E402
 
 V = json.loads((pathlib.Path(__file__).parents[3] / "packages/shared/vectors.json").read_text())
@@ -44,7 +44,10 @@ class W:
 
 @pytest.fixture
 def w():
-    Base.metadata.drop_all(engine); Base.metadata.create_all(engine)
+    with engine.begin() as c:
+        Base.metadata.drop_all(c)
+        c.exec_driver_sql("drop table if exists alembic_version")
+    migrate()
     main.attempts.clear()
     o = W()
     with TestClient(main.app) as c:
@@ -118,6 +121,7 @@ def test_passwords_hashed_logout_and_refresh_rotation(w):
         assert all(u.password.startswith("$argon2id$") for u in s.query(User))
     r = w.c.post("/api/v1/auth/login", json=dict(email="s1@example.edu", password=PW)).json()
     new = w.c.post("/api/v1/auth/refresh", json=dict(refresh_token=r["refresh_token"])); assert new.status_code == 200
+    assert w.c.get("/api/v1/users/me", headers={"Authorization": "Bearer " + new.json()["access_token"]}).status_code == 200
     assert w.c.post("/api/v1/auth/refresh", json=dict(refresh_token=r["refresh_token"])).status_code == 401
     h = {"Authorization": "Bearer " + new.json()["access_token"]}
     assert w.c.post("/api/v1/auth/logout", headers=h).status_code == 204
@@ -319,3 +323,85 @@ def test_complaint_and_reply_stay_private(w):
     assert call(w, "s1", "POST", f"/admin/complaints/{x}/reply", dict(text="no")).status_code == 403
     assert call(w, "admin", "POST", f"/admin/complaints/{x}/reply", dict(text="We will check")).status_code == 200
     assert call(w, "s1", "GET", "/complaints").json()[0]["reply"] == "We will check"
+
+
+# ---- things that go wrong on a real day -----------------------------------------
+def get_on(w, who="s1"):
+    j = choose(w, who)
+    code = call(w, "driver", "GET", f"/trips/{w.trip}/qr").json()["code"]
+    assert call(w, who, "POST", f"/journeys/{j}/events", dict(event_id=eid(), kind="code", code=code)).status_code == 200
+    return j
+
+
+def test_a_forgotten_get_off_does_not_trap_the_driver(w):
+    start(w)
+    j = get_on(w)
+    assert call(w, "driver", "POST", f"/trips/{w.trip}/end").json()["detail"] == "passengers_unresolved"
+    assert call(w, "driver", "POST", f"/trips/{w.trip}/end?everyone_off=true").json()["status"] == "ended"
+    assert [x["state"] for x in call(w, "s1", "GET", "/journeys").json() if x["id"] == j] == ["completed"]
+    assert call(w, "s1", "POST", f"/payments/{j}/claim").status_code == 200
+
+
+def test_a_trip_nobody_started_releases_the_student(w):
+    choose(w)
+    with SessionLocal() as s:
+        s.get(main.Trip, w.trip).departs_at = now() - timedelta(hours=3)
+        s.commit()
+    assert [t["status"] for t in call(w, "s1", "GET", "/schedules").json() if t["id"] == w.trip] == ["cancelled"]
+    assert call(w, "s1", "GET", "/journeys").json()[0]["state"] == "cancelled"
+    assert call(w, "s1", "POST", "/interests", dict(trip_id=w.trip2, from_pos=0, to_pos=3)).status_code == 200
+
+
+def test_office_can_close_and_cancel_trips(w):
+    j = choose(w)
+    assert call(w, "s1", "POST", f"/admin/trips/{w.trip}/cancel").status_code == 403
+    assert call(w, "admin", "POST", f"/admin/trips/{w.trip}/cancel").json()["status"] == "cancelled"
+    assert [x["state"] for x in call(w, "s1", "GET", "/journeys").json() if x["id"] == j] == ["cancelled"]
+    assert call(w, "admin", "POST", f"/admin/trips/{w.trip}/cancel").status_code == 409
+
+
+def test_tomorrows_trip_cannot_be_started_today(w):
+    with SessionLocal() as s:
+        s.get(main.Trip, w.trip).departs_at = now() + timedelta(hours=20)
+        s.commit()
+    assert call(w, "driver", "POST", f"/trips/{w.trip}/start").json()["detail"] == "too_early"
+
+
+def test_a_lost_refresh_reply_does_not_sign_the_phone_out(w):
+    a = w.c.post("/api/v1/auth/login", json=dict(email="s1@example.edu", password=PW)).json()
+    again = lambda: w.c.post("/api/v1/auth/refresh", json=dict(refresh_token=a["refresh_token"]))  # noqa: E731
+    assert again().status_code == 200 and again().status_code == 200
+    with SessionLocal() as s:
+        for x in s.query(main.AuthSession):
+            x.rotated_at = now() - timedelta(minutes=3)
+        s.commit()
+    assert again().status_code == 401
+
+
+def test_password_reset_and_account_removal(w):
+    people = call(w, "admin", "GET", "/admin/users?status=all").json()
+    s1 = next(x["id"] for x in people if x["member_id"].endswith("21"))
+    assert [x["id"] for x in call(w, "admin", "GET", "/admin/users?status=all&q=21").json()] == [s1]
+    assert call(w, "admin", "POST", f"/admin/users/{s1}/delete").status_code == 404
+    assert call(w, "admin", "POST", f"/admin/users/{s1}/password", dict(password="temporary-pass")).status_code == 204
+    assert call(w, "s1", "GET", "/users/me").status_code == 401
+    w.h["s1"] = {"Authorization": "Bearer " + w.c.post("/api/v1/auth/login", json=dict(email="s1@example.edu", password="temporary-pass")).json()["access_token"]}
+    assert call(w, "s1", "DELETE", "/users/me").status_code == 202
+    assert call(w, "admin", "POST", f"/admin/users/{s1}/status", dict(status="active", reason="again")).status_code == 409
+    assert call(w, "admin", "POST", f"/admin/users/{s1}/delete").status_code == 204
+    assert all(x["id"] != s1 for x in call(w, "admin", "GET", "/admin/users?status=all").json())
+
+
+def test_vehicle_and_fare_policy_lists(w):
+    v = dict(number="09", registration="TEST-09", capacity=40)
+    assert call(w, "admin", "POST", "/admin/vehicles", v).status_code == 201 and call(w, "admin", "POST", "/admin/vehicles", v).status_code == 409
+    assert call(w, "admin", "GET", "/admin/fare-policies").json()[0]["version"] == 1
+
+
+def test_migrations_match_the_models(tmp_path):
+    import subprocess, sys
+    env = {**os.environ, "DATABASE_URL": f"sqlite:///{tmp_path}/m.db"}
+    root = pathlib.Path(__file__).parents[1]
+    for cmd in ("upgrade head", "check"):
+        r = subprocess.run([sys.executable, "-m", "alembic", *cmd.split()], cwd=root, env=env, capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
