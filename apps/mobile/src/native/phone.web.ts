@@ -3,6 +3,7 @@ export interface Tracking { running: boolean; queued: number; sent: number; lat:
 export const phone = {
   canTrack: false,
   askLocation: async () => false,
+  askLocalNetwork: async (_b: string) => true,
   track: async (_u: string, _k: string, _t: string, _b: string) => 'failed',
   stopTracking: () => {},
   tracking: async (): Promise<Tracking | null> => null,

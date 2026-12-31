@@ -3,6 +3,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SERVER_URL } from '../config';
 import { serverAddress } from '../core/address';
 import { message, register, signIn, type Session } from '../live/api';
+import { phone } from '../native/phone';
 import { Button, digits, Icon, styles, T, useTheme, type IconName, type Lang } from './kit';
 
 export type Role = 'student' | 'driver' | 'admin';
@@ -34,6 +35,7 @@ export function Login({ lang, setLang, onDemo, onLive }: { lang: Lang; setLang: 
     const base = serverAddress(v('server'));
     if (!base) { setServer(true); return bad(v('server') ? x('সার্ভারের ঠিকানা ঠিক নয়। ইন্টারনেটে https লাগবে।', 'The server address is not valid. Use https on the internet.') : x('আসল অ্যাকাউন্টের জন্য সার্ভারের ঠিকানা দিন।', 'A real account needs the server address.')); }
     setBusy(true);
+    if (!(await phone.askLocalNetwork(base))) { setBusy(false); return bad(x('একই Wi-Fi-র সার্ভারে যেতে "Nearby devices" অনুমতি দিন।', 'Allow Nearby devices to reach a server on the same Wi-Fi.')); }
     try {
       if (mode === 'in') onLive(await signIn(base, mail, v('password')));
       else { await register(base, { institution_code: v('code').trim(), member_id: v('member').trim(), name: v('name').trim(), email: mail, password: v('password') }); setMode('in'); setNote({ bad: false, text: x('আবেদন জমা হয়েছে। অ্যাডমিন অনুমোদন দিলে লগইন করতে পারবেন।', 'Request sent. You can sign in after an admin approves it.') }); }

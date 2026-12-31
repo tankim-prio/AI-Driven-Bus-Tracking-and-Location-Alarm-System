@@ -62,7 +62,7 @@ object AlarmStore {
     val am = c.getSystemService(AlarmManager::class.java)
     for (id in saved(c).keys) { am.cancel(pending(c, id, null)); forget(c, id) }
     // Rings already showing are stopped too. The trip-location notice is left alone.
-    for (id in (1..4).flatMap { listOf("pickup$it", "dest$it") } + "test") c.getSystemService(NotificationManager::class.java).cancel(id.hashCode())
+    for (id in (1..5).flatMap { listOf("pickup$it", "dest$it") } + "test") c.getSystemService(NotificationManager::class.java).cancel(id.hashCode())
   }
 
   fun delivered(c: Context) {

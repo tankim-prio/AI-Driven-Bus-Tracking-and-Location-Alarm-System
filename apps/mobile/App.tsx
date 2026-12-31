@@ -10,6 +10,7 @@ import { alarm, type AlarmStatus } from './src/native/alarm';
 import { admin } from './src/screens/admin';
 import type { Ctx, Ui } from './src/screens/ctx';
 import { phone } from './src/native/phone';
+import { manage } from './src/screens/manage';
 import { settings as common } from './src/screens/settings';
 import { driver } from './src/screens/driver';
 import { Login } from './src/ui/Login';
@@ -19,7 +20,7 @@ import { digits, Icon, makeTheme, SpecView, styles, T, ThemeCtx, useTick, type I
 type D = { title: string; pattern: string; head: string; desc: string; rows: { label: string; value?: string; to?: string }[]; action: { label: string; to?: string } };
 const DESIGN = design as Record<string, D>;
 const EN = enText as Record<string, string>;
-export const LIVE: Record<string, (c: Ctx) => Spec> = { ...live, ...driver, ...admin };
+export const LIVE: Record<string, (c: Ctx) => Spec> = { ...live, ...driver, ...admin, ...manage };
 const HOME: Record<Role, string> = { student: 'S01', driver: 'D01', admin: 'A01' };
 const NAV: Record<Role, [string, IconName, string, string][]> = {
   student: [['S01', 'home', 'হোম', 'Home'], ['S08', 'map', 'ম্যাপ', 'Map'], ['S42', 'receipt_long', 'যাত্রা', 'Trips'], ['S49', 'chat', 'সহকারী', 'Ask'], ['C15', 'person', 'প্রোফাইল', 'Profile']],
@@ -140,10 +141,9 @@ export default function App({ start = 'C01' }: { start?: string }) {
           <View style={{ flex: 1, backgroundColor: theme.bg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minHeight: 56, gap: 4 }}>
               {stack.length > 1 ? <Pressable accessibilityRole="button" accessibilityLabel={t('পেছনে', 'Back')} onPress={back} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icon n="arrow_back" /></Pressable> : <View style={{ width: 10 }} />}
-              <View style={{ flex: 1 }}><T s={20} b lines={1}>{spec?.title ?? t('সহকারী', 'Assistant')}</T></View>
+              <View style={{ flex: 1 }}><T s={19} b lines={2} style={{ lineHeight: 25 * theme.k }}>{spec?.title ?? t('সহকারী', 'Assistant')}</T></View>
               {role && <Pressable accessibilityRole="button" accessibilityLabel={t('ডেমো নিয়ন্ত্রণ', 'Demo controls')} accessibilityState={{ expanded: panel }} onPress={() => setPanel(v => !v)} style={{ minHeight: 44, justifyContent: 'center' }}><View style={{ backgroundColor: '#FFE3A3', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 4 }}><T s={13} b c="#6B3500">DEMO {digits(hhmm(s.now), lang)}</T></View></Pressable>}
               <Pressable accessibilityRole="button" accessibilityLabel={lang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন'} onPress={() => c.setUi({ lang: lang === 'bn' ? 'en' : 'bn' })} style={{ minWidth: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><T s={15} b c={theme.link}>{lang === 'bn' ? 'EN' : 'বাং'}</T></Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={ui.dark ? t('লাইট মোড', 'Light mode') : t('ডার্ক মোড', 'Dark mode')} onPress={() => c.setUi({ dark: !ui.dark })} style={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icon n={ui.dark ? 'light_mode' : 'dark_mode'} /></Pressable>
             </View>
             {spec ? <SpecView key={id} spec={spec} lang={lang} /> : <Chat key={id} c={c} accent={theme.accent} />}
             {!!toast && <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 18, right: 18, bottom: 90, backgroundColor: '#0F2037', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#FFFFFF33' }}><T c="#FFF">{toast}</T></View>}

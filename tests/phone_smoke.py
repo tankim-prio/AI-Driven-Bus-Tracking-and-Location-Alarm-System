@@ -78,7 +78,9 @@ def awake():
 
 # A slow emulator can report that its own launcher hangs; that message would cover the app.
 adb("settings", "put", "global", "hide_error_dialogs", "1")
-for x in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"):
+# Android 13 and later start with notifications off, and Android 14 and later with exact alarms off.
+adb("appops", "set", PKG, "SCHEDULE_EXACT_ALARM", "allow")
+for x in ("POST_NOTIFICATIONS", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"):
     adb("pm", "grant", PKG, f"android.permission.{x}")
 adb("am", "start", "-W", "-n", f"{PKG}/.MainActivity")
 time.sleep(12)

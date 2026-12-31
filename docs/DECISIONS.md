@@ -9,6 +9,7 @@
 - **D-011 Default map.** MapLibre with OpenFreeMap tiles and OpenStreetMap data: pan and zoom inside the app, no key, card or fee. The Google map stays optional behind a key.
 - **D-012 Sign-in.** The role comes from the account and there is no role switch. Demo accounts (`@demo`) exist only inside the app and never reach a server.
 - **D-013 Driver location.** A visible foreground service started by the driver sends points every 5 seconds until the trip ends. No background-location permission. Its token works for that trip only.
+- **D-015 Ending a trip.** Riders who did not confirm getting off are completed only after the driver confirms that everyone is off; this is written to the audit log.
 - **D-014 Boarding code.** Six digits on the driver's phone, changed every minute, are used until camera scanning is written.
 - **D-008 Test signing.** Test APKs use the public template debug key so updates install over each other. A private key is required before any pilot.
 - **D-009 Sessions.** Random tokens stored as hashes, so a session can be revoked at once.

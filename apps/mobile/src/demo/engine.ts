@@ -288,6 +288,15 @@ export const act = {
     const version = policy().version + 1;
     set({ policies: [...s.policies, { version, rate, min, discount }], audit: log(`ভাড়ার নীতি V${version} চালু`, `Fare policy V${version} in force`) }); return true;
   },
+  /** The office cancels a trip that has not ended. A waiting rider is released and told. */
+  cancelTrip: (id: string) => {
+    const j = s.journey;
+    if (s.ended.includes(id) || (j?.trip === id && (j.state === 'confirmed' || j.state === 'temp_exit'))) return false;
+    if (j?.trip === id && event('cancel')) closeJourney();
+    set({ ended: [...s.ended, id], alarm: null, hold: false, snoozeUntil: null, notices: note(`বাস ${trip(id).bus}-এর ট্রিপ বাতিল। অন্য বাস দেখুন।`, `The Bus ${trip(id).bus} trip is cancelled. See other buses.`), audit: log(`${id} বাতিল`, `${id} cancelled`) });
+    return true;
+  },
+  message: (bn: string, en: string) => set({ notices: note(bn, en), audit: log('সবার কাছে বার্তা', 'Message to everyone') }),
   approve: (ok: boolean) => set({ approved: ok, audit: log(ok ? 'ST-1032 অনুমোদিত' : 'ST-1032 প্রত্যাখ্যাত', ok ? 'ST-1032 approved' : 'ST-1032 rejected') }),
 };
 function pay(from: Journey['pay'], to: Journey['pay']): boolean {

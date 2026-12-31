@@ -52,6 +52,18 @@ test('SOS is not shown as received until the admin acknowledges', () => {
   ract(() => r.unmount());
 });
 
+test('no button on a working screen leads to an unfinished one', () => {
+  const { readFileSync } = require('node:fs') as { readFileSync: (p: string, e: string) => string };
+  const code = ['student', 'driver', 'admin', 'settings', 'manage'].map(f => readFileSync(`${__dirname}/../src/screens/${f}.ts`, 'utf8')).join('');
+  const targets = [...new Set([...code.matchAll(/'([CSDAX]\d\d)'/g)].map(m => m[1]!))];
+  expect(targets.length).toBeGreaterThan(60); expect(targets.filter(x => !isLive(x))).toEqual([]);
+});
+
+test('the office can cancel a trip and the waiting student is told', () => {
+  act.choose('TR-208'); expect(act.cancelTrip('TR-208')).toBe(true);
+  expect(getState().journey!.state).toBe('cancelled'); expect(getState().notices[0]!.en).toContain('cancelled'); expect(act.cancelTrip('TR-208')).toBe(false);
+});
+
 test('live screens are counted, not assumed', () => { const n = ids.filter(isLive).length; console.log(`working demo screens: ${n}; design-only: ${ids.length - n}`); expect(n).toBeGreaterThan(90); });
 
 test('each account opens only its own part, and there is no role switch inside', () => {

@@ -18,6 +18,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -85,6 +86,7 @@ class TripLocationService : Service(), LocationListener {
   private var url = ""
   private var token = ""
   private var seq = 0L
+  private val awake by lazy { getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "btlas:send").apply { setReferenceCounted(false) } }
 
   override fun onBind(i: Intent?): IBinder? = null
 
@@ -131,7 +133,11 @@ class TripLocationService : Service(), LocationListener {
       queued = points.size
       file.appendText(o.toString() + "\n")
     }
-    if (busy.compareAndSet(false, true)) net.execute { try { send() } finally { busy.set(false) } }
+    if (busy.compareAndSet(false, true)) {
+      // Keeps the processor on only while a batch is being sent, never longer than 25 seconds.
+      awake.acquire(25_000)
+      net.execute { try { send() } finally { busy.set(false); if (awake.isHeld) awake.release() } }
+    }
   }
 
   private fun send() {

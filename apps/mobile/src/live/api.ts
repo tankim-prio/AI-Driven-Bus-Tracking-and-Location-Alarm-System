@@ -83,6 +83,8 @@ const M: Record<string, [string, string]> = {
   trip_not_available: ['এই ট্রিপে এখন ওঠা যাবে না।', 'This trip is not available.'],
   driver_or_bus_already_booked: ['ওই সময়ে চালক বা বাস ব্যস্ত।', 'The driver or bus is busy at that time.'],
   wrong_password: ['এখনকার পাসওয়ার্ড ভুল।', 'The current password is wrong.'],
+  too_early: ['এই ট্রিপের সময় এখনো অনেক দূরে।', 'It is too early to start this trip.'],
+  account_deletion_requested: ['অ্যাকাউন্ট মোছার অনুরোধ জমা আছে।', 'This account is waiting to be removed.'],
   time_is_past: ['সময় পার হয়ে গেছে।', 'That time has passed.'],
 };
 export const message = (e: unknown, lang: 'bn' | 'en') => { const k = e instanceof ApiError ? e.code : ''; return M[k]?.[lang === 'bn' ? 0 : 1] ?? (lang === 'bn' ? `কাজটি হয়নি (${k || 'app'})।` : `That did not work (${k || 'app'}).`); };

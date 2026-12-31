@@ -103,7 +103,7 @@ export function SpecView({ spec, lang, children }: { spec: Spec; lang: Lang; chi
             </View>
             <T a11y="header" s={p === 'alarm' ? 35 : 27} b c="#FFF" style={center && { textAlign: 'center' }}>{spec.head}</T>
             {!!spec.desc && <T s={16} c="#E6EFFC" style={center && { textAlign: 'center' }}>{spec.desc}</T>}
-            {spec.bars && <View accessible accessibilityLabel={spec.bars.map(b => `${b.label} ${b.v}`).join(', ')} style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>{spec.bars.map(b => <View key={b.label} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: 118 }}><T s={14} b c="#FFF">{digits(b.v, lang)}</T><View style={{ width: '70%', height: Math.max(3, (b.v / max) * 66), backgroundColor: '#7FDCC8', borderRadius: 5 }} /><T s={12} c="#E6EFFC" lines={1}>{b.label}</T></View>)}</View>}
+            {spec.bars && <View accessible accessibilityLabel={spec.bars.map(b => `${b.label} ${b.v}`).join(', ')} style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>{spec.bars.map(b => <View key={b.label} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', minHeight: 118 }}><T s={14} b c="#FFF">{digits(b.v, lang)}</T><View style={{ width: '70%', height: Math.max(3, (b.v / max) * 66), backgroundColor: '#7FDCC8', borderRadius: 5 }} /><T s={12} c="#E6EFFC" lines={2} style={{ textAlign: 'center' }}>{b.label}</T></View>)}</View>}
           </View>
         </View>
         {children}

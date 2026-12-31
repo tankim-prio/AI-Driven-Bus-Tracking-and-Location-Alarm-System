@@ -55,6 +55,7 @@ jobs:
     needs: apk
     if: ${{ !cancelled() && needs.apk.result != 'failure' }}
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { android: [30, 35] } }
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +82,7 @@ jobs:
           python3 tests/web_map.py
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ matrix.android }}
           target: google_apis
           arch: x86_64
           profile: pixel_4

@@ -11,5 +11,5 @@
 10. The road map uses OpenFreeMap, a free service without a guarantee. If it cannot load, the app draws the route alone. Place names are in Latin script because the map renderer cannot shape Bengali; stop names are in Bengali.
 11. Traffic colours come only from our own buses in the last 20 minutes. Google traffic needs a Google billing account.
 12. The app shows the first route only.
-13. Backend: login limits are per process; no migrations, backups, email or MFA. Not ready for real users.
+13. Backend: login limits are per process; no backups, email or MFA; GPS points are kept without a time limit. Not ready for real users.
 14. The simulated ETA range covers 75% instead of 80%, and the reliability component shows little gain. See `research/results/SIM_01.md`.

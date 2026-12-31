@@ -2,8 +2,8 @@
 | Check | Result |
 |---|---|
 | TypeScript | clean |
-| App unit and screen tests | 271 passed |
-| Backend on SQLite and on PostgreSQL 16 | 61 passed on each |
+| App unit and screen tests | 273 passed |
+| Backend on SQLite and on PostgreSQL 16 | 69 passed on each |
 | AI pipeline tests | 3 passed |
 | Production JavaScript bundle and native interface generation | succeeded |
 | Browser click-through at 390 x 844 | completed |
@@ -11,6 +11,8 @@
 | Android 11 emulator: open app, choose a bus, 30-second alarm on a locked screen | passed. It checks that the notification was posted, not that it was heard. An x86 build of the same code was used |
 | Android 11 emulator, live server: sign-in kept after restart, trip start, GPS upload with a locked screen, 24 s network break without a lost point, service stops at trip end | passed |
 | Browser: student, driver and admin against a real server, from boarding code to verified cash, SOS, complaint | passed; bus positions were sent by the test |
+| Browser, live server: forgotten get-off, trip closed by the office, people and fares | passed |
+| All 209 screens at 320 px, large text, dark mode, both languages | no overflow |
 | Road map tiles in Android emulator and Chromium | passed |
 | Google map | **not run**, no key |
 | Any real phone | **not run** |

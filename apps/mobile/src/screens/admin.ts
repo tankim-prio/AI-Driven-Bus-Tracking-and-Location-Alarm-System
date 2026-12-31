@@ -9,7 +9,7 @@ const kind = (c: Ctx, k: Incident['kind']) => ({ sos: 'SOS', breakdown: c.t('ব
 const open = (c: Ctx) => c.s.incidents.filter(i => !i.done);
 const sum = (x: number[]) => x.reduce((a, b) => a + b, 0);
 const paid = (c: Ctx) => c.s.past.filter(j => j.pay === 'verified');
-const M: [string, string, string][] = [['শিক্ষার্থী', 'Students', 'A05'], ['চালক', 'Drivers', 'A08'], ['গাড়ি', 'Vehicles', 'A10'], ['রুট', 'Routes', 'A12'], ['সময়সূচি', 'Schedule', 'A14'], ['ট্রিপ', 'Trips', 'A15'], ['যাত্রী', 'Passengers', 'A16'], ['ভাড়ার নীতি', 'Fare policy', 'A17'], ['লেনদেন', 'Transactions', 'A19'], ['জরুরি কেন্দ্র', 'Emergency centre', 'A24'], ['অভিযোগ', 'Complaints', 'A26'], ['অ্যালার্ম', 'Alarms', 'A56'], ['ডেটার মান', 'Data quality', 'A57'], ['গবেষণা', 'Research', 'A29'], ['নিরীক্ষা', 'Audit log', 'A32'], ['ট্রাফিক', 'Traffic', 'A22'], ['রিপোর্ট', 'Reports', 'A33'], ['রক্ষণাবেক্ষণ', 'Maintenance', 'A27']];
+const M: [string, string, string][] = [['শিক্ষার্থী', 'Students', 'A05'], ['চালক', 'Drivers', 'A08'], ['গাড়ি', 'Vehicles', 'A10'], ['রুট', 'Routes', 'A12'], ['সময়সূচি', 'Schedule', 'A14'], ['ট্রিপ', 'Trips', 'A15'], ['যাত্রী', 'Passengers', 'A16'], ['ভাড়ার নীতি', 'Fare policy', 'A17'], ['লেনদেন', 'Transactions', 'A19'], ['জরুরি কেন্দ্র', 'Emergency centre', 'A24'], ['অভিযোগ', 'Complaints', 'A26'], ['অ্যালার্ম', 'Alarms', 'A56'], ['ডেটার মান', 'Data quality', 'A57'], ['গবেষণা', 'Research', 'A29'], ['নিরীক্ষা', 'Audit log', 'A32'], ['সবাইকে বার্তা', 'Message everyone', 'A39'], ['ট্রাফিক', 'Traffic', 'A22'], ['রিপোর্ট', 'Reports', 'A33'], ['রক্ষণাবেক্ষণ', 'Maintenance', 'A27']];
 
 export const admin: Record<string, Screen> = {
   A01: c => { const v = views(), on = v.filter(b => !['scheduled', 'ended'].includes(b.phase)), inc = open(c); return {

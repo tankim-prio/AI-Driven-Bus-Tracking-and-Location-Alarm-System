@@ -35,14 +35,14 @@ C33,"সম্মতি প্রত্যাহার",works in demo
 C34,"ওয়েব অনুরোধ",design only
 S01,"শুভ সকাল, তানভীর",works in demo
 S02,"যাত্রা পরিকল্পনা",works in demo
-S03,"স্টপ নির্বাচন",design only
+S03,"স্টপ নির্বাচন",works in demo
 S04,"পরীক্ষা মোড",works in demo
 S05,"বাস বাছুন",works in demo
 S06,"ট্রিপের বিস্তারিত",works in demo
 S07,"পছন্দের যাত্রা",design only
 S08,"লাইভ ট্র্যাকিং",works in demo
 S09,"কেন বাস ০২?",works in demo
-S10,"দেরির ঝুঁকি",design only
+S10,"দেরির ঝুঁকি",works in demo
 S11,"স্মার্ট অ্যালার্ম",works in demo
 S12,"শব্দ ও সময়",design only
 S13,"নিয়মিত যাত্রা",design only
@@ -119,61 +119,61 @@ A01,"পরিবহন সারাংশ",works in demo
 A02,"ফ্লিট ম্যাপ",works in demo
 A03,"বাসের বিস্তারিত",works in demo
 A04,"সব মডিউল",works in demo
-A05,"শিক্ষার্থী",design only
-A06,"শিক্ষার্থী তথ্য",design only
+A05,"শিক্ষার্থী",works in demo
+A06,"শিক্ষার্থী তথ্য",works in demo
 A07,"শিক্ষার্থী ফর্ম",design only
-A08,"চালক ব্যবস্থাপনা",design only
+A08,"চালক ব্যবস্থাপনা",works in demo
 A09,"চালক ফর্ম",design only
-A10,"বাস তালিকা",design only
+A10,"বাস তালিকা",works in demo
 A11,"গাড়ির ফর্ম",design only
-A12,"রুট ব্যবস্থাপনা",design only
-A13,"স্টপের ক্রম",design only
-A14,"সময়সূচি",design only
+A12,"রুট ব্যবস্থাপনা",works in demo
+A13,"স্টপের ক্রম",works in demo
+A14,"সময়সূচি",works in demo
 A15,"সক্রিয় ট্রিপ",works in demo
 A16,"যাত্রী ব্যবস্থাপনা",works in demo
 A17,"ভাড়ার নীতি",works in demo
 A18,"ভাড়া সম্পাদনা",works in demo
 A19,"লেনদেন",works in demo
-A20,"ভাড়া আপত্তি",design only
-A21,"আদায় বিশ্লেষণ",design only
-A22,"ট্রাফিক বিশ্লেষণ",design only
+A20,"ভাড়া আপত্তি",works in demo
+A21,"আদায় বিশ্লেষণ",works in demo
+A22,"ট্রাফিক বিশ্লেষণ",works in demo
 A23,"AI পরামর্শ",design only
 A24,"জরুরি কেন্দ্র",works in demo
 A25,"ঘটনার বিবরণ",works in demo
 A26,"অভিযোগ",works in demo
-A27,"রক্ষণাবেক্ষণ",design only
+A27,"রক্ষণাবেক্ষণ",works in demo
 A28,"সার্ভিস লগ",design only
-A29,"গবেষণা বিশ্লেষণ",design only
-A30,"মডেল মূল্যায়ন",design only
+A29,"গবেষণা বিশ্লেষণ",works in demo
+A30,"মডেল মূল্যায়ন",works in demo
 A31,"ভূমিকা ও অনুমতি",design only
 A32,"নিরীক্ষার ইতিহাস",works in demo
-A33,"রিপোর্ট কেন্দ্র",design only
+A33,"রিপোর্ট কেন্দ্র",works in demo
 A34,"রিপোর্ট ফিল্টার",design only
 A35,"সিস্টেম সেটিংস",design only
 A36,"রপ্তানি যাচাই",design only
 A37,"রিপোর্ট প্রস্তুত",design only
 A38,"অ্যাডমিন সহকারী",works in demo
-A39,"প্রশাসনিক বার্তা",design only
+A39,"প্রশাসনিক বার্তা",works in demo
 A40,"আরও মডিউল",works in demo
 A41,"পরিচয় অনুমোদন",works in demo
 A42,"পরিবর্তন যাচাই",design only
-A43,"যাত্রার ইতিহাস",design only
-A44,"বরাদ্দ",design only
-A45,"চালকের কার্যকারিতা",design only
+A43,"যাত্রার ইতিহাস",works in demo
+A44,"বরাদ্দ",works in demo
+A45,"চালকের কার্যকারিতা",works in demo
 A46,"রুট ফর্ম",design only
 A47,"বিকল্প পথ",works in demo
 A48,"স্টপের অবস্থান",design only
 A49,"ট্রিপ সময়সূচি",design only
-A50,"ওঠা ও নামা",design only
+A50,"ওঠা ও নামা",works in demo
 A51,"নীতির অনুমোদন",design only
 A52,"লেনদেন নিরীক্ষা",design only
-A53,"চাহিদা ও ব্যস্ত সময়",design only
+A53,"চাহিদা ও ব্যস্ত সময়",works in demo
 A54,"ঘটনা আপডেট",design only
 A55,"টিকিটের উত্তর",works in demo
 A56,"অ্যালার্ম বিশ্লেষণ",works in demo
 A57,"ডেটার মান",works in demo
-A58,"গবেষণার ডেটা",design only
-A59,"মডেল কার্ড",design only
+A58,"গবেষণার ডেটা",works in demo
+A59,"মডেল কার্ড",works in demo
 A60,"ব্যাকআপ ও পুনরুদ্ধার",design only
 A61,"বার্তা প্রিভিউ",design only
 X01,"অপেক্ষা করুন",design only
@@ -189,7 +189,7 @@ X10,"AI অনুপস্থিত",design only
 X11,"নির্ভুলতা কম",design only
 X12,"বাস পূর্ণ",design only
 X13,"তথ্য মিলছে না",design only
-X14,"QR মেয়াদ শেষ",design only
+X14,"QR মেয়াদ শেষ",works in demo
 X15,"অ্যালার্মের অনুমতি নেই",design only
 X16,"ফোন চালু হয়েছে",design only
 X17,"অনুরোধ আটকে আছে",design only
@@ -199,12 +199,12 @@ X20,"সিটের তথ্য অনিশ্চিত",design only
 S59,"বাসের আসন",works in demo
 S60,"শিক্ষার্থী পরিচয়",design only
 D25,"চালক প্রোফাইল",works in demo
-D26,"GPS বিচ্ছিন্ন",design only
+D26,"GPS বিচ্ছিন্ন",works in demo
 D27,"রুটের বাইরে",design only
 D28,"ট্রিপ পুনরায় শুরু",works in demo
 A62,"প্রতিষ্ঠান সেটিংস",design only
 A63,"সার্ভার পর্যবেক্ষণ",design only
-A64,"বাতিল ট্রিপ",design only
+A64,"বাতিল ট্রিপ",works in demo
 A65,"পাসওয়ার্ড ও MFA",design only
 A66,"রিপোর্ট প্রিভিউ",design only
 A67,"দ্বৈত বরাদ্দ",design only

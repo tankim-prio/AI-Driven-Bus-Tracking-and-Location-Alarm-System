@@ -9,6 +9,11 @@ export const phone = {
     const fine = PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION!, coarse = PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION!;
     return (await PermissionsAndroid.requestMultiple([fine, coarse]))[fine] === 'granted';
   },
+  /** Android 17 asks before an app may reach a server on the same Wi-Fi. */
+  askLocalNetwork: async (base: string) => {
+    if (Platform.OS !== 'android' || Number(Platform.Version) < 37 || base.startsWith('https:') || base.includes('//localhost')) return true;
+    return (await PermissionsAndroid.request('android.permission.ACCESS_LOCAL_NETWORK' as never)) === 'granted';
+  },
   track: async (url: string, token: string, title: string, body: string) => (Native ? Native.startTracking(url, token, title, body) : 'failed'),
   stopTracking: () => Native?.stopTracking(),
   tracking: async (): Promise<Tracking | null> => (Native ? Native.trackingStatus() : null),

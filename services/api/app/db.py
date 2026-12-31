@@ -260,6 +260,10 @@ def migrate():
     from pathlib import Path
     from alembic import command
     from alembic.config import Config
+    from sqlalchemy import inspect
+    have = set(inspect(engine).get_table_names())
+    if have and "alembic_version" not in have:
+        raise SystemExit("This database is from an older test version. Delete btlas-dev.db and start again.")
     c = Config()
     c.set_main_option("script_location", str(Path(__file__).parents[1] / "migrations"))
     command.upgrade(c, "head")
