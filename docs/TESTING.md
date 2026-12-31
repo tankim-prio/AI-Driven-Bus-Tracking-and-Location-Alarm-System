@@ -9,7 +9,7 @@
 | Browser click-through at 390 x 844 | completed |
 | APK build and signature | succeeded ([run](https://github.com/tankim-prio/AI-Driven-Bus-Tracking-and-Location-Alarm-System/actions/runs/52838963235)) |
 | Android 11 emulator: open app, choose a bus, 30-second alarm on a locked screen | passed. It checks that the notification was posted, not that it was heard. An x86 build of the same code was used |
-| Android 11 emulator, live server: sign-in kept after restart, trip start, GPS upload with a locked screen, 24 s network break without a lost point, service stops at trip end | passed |
+| Android 11 and Android 15 emulators, live server: sign-in kept after restart, trip start, GPS upload with a locked screen, 24 s network break without a lost point, service stops at trip end | passed |
 | Browser: student, driver and admin against a real server, from boarding code to verified cash, SOS, complaint | passed; bus positions were sent by the test |
 | Browser, live server: forgotten get-off, trip closed by the office, people and fares | passed |
 | All 209 screens at 320 px, large text, dark mode, both languages | no overflow |

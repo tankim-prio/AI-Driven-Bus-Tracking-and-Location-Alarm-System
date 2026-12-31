@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Build 14 (31 December 2026)
 ### Fixed
 - A rider who forgot "I got off" stopped the driver from ending the trip. The driver now confirms that everyone is off.
 - A trip nobody started kept its waiting student stuck. Such trips now close after two hours, and the student is told.

@@ -1,5 +1,5 @@
 # Known issues
-1. Tested on one emulator only. Sound, vibration, stopping the alarm, restart recovery and real phone brands are unchecked.
+1. Tested on two emulators only (Android 11 and 15). Sound, vibration, stopping the alarm, restart recovery and real phone brands are unchecked.
 2. Stop positions come from OpenStreetMap and still need a check on the ground. Demo route distances are rounded; the road line comes from OSRM.
 3. Risk levels are uncalibrated. ETA uses recent pace and the timetable, not a trained model.
 4. Some phone makers block alarms to save power. Delivery is not guaranteed.
