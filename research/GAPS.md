@@ -24,4 +24,10 @@ Based on about 30 searches and 19 records in `literature.csv`. Most records were
 Missed buses falling from 15% to 10%, 80% power, two-sided 5%: about 680 journeys per condition. With a design effect of 3 for repeated journeys, about 4,100 in total, for example 50 students for 8 weeks at 10 journeys a week. The real miss rate and correlation must come from a pilot.
 
 ## Before claiming novelty
-Read L02 in full; search Scopus and Google Scholar with a written protocol; repeat before submission.
+L02 was read as a preprint; compare it with the final version. Read L18; search Scopus and Google Scholar with a written protocol; repeat before submission.
+
+## After reading L02, L05 and L19 in full
+- L02 assumes the prediction is accurate and says larger errors belong to the algorithm. Our case starts there. In our re-computation (`check_optimal_release.py`), if the bus is really 4 minutes earlier than shown, its best rule misses 14.4% instead of 1.3%. This is an illustration with an assumed error, not evidence.
+- L02 recommends asking for the trip purpose: exam, class or other.
+- L05 supports simple models and recording boardings and stop time. Its sensors are not available to us.
+- L19 supports showing "about 9 min (8 to 13)". A field test is still open.
